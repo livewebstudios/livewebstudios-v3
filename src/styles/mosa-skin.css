@@ -1017,8 +1017,7 @@ body.page-detail .card:hover > .glass-inner{
    The numbers are the handoff's: 135deg white 10% to 3%, blur 22 saturate
    150, 1px white at 20%, 22px radius, inner top highlight, soft drop shadow,
    about 820px wide. */
-.page-head--glass:has(> .photobg--studio) > .wrap,
-.hero:has(> .photobg--studio) .hero-panel{
+.page-head--glass:has(> .photobg--studio) > .wrap{
   max-width:min(820px,100%);
   /* The white ramp is the handoff's. The dark layer under it is not in the
      handoff: below about 1240px the pane slides over the lit monitors in the
@@ -1035,9 +1034,12 @@ body.page-detail .card:hover > .glass-inner{
   box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 24px 70px rgb(0 0 0/.4);
   padding:clamp(1.35rem,2.4vw,2rem) clamp(1rem,2.6vw,2.25rem);
 }
+/* Home hero: no card (Jon 2026-12-02, "remove the card around the hero
+   text"). The copy sits straight on the desk photo; a soft shadow keeps the
+   white type off the lit monitors without bringing the pane back. */
 .hero:has(> .photobg--studio) .hero-panel{
-  width:fit-content;
-  overflow:hidden;
+  max-width:min(820px,100%);
+  text-shadow:0 1px 2px rgb(0 0 0/.55),0 2px 18px rgb(0 0 0/.45);
 }
 /* The older panel sat flush on the left viewport edge below the wrap width,
    which a square-cornered dark sheet could carry. A rounded pane with a light
@@ -1055,8 +1057,7 @@ body.page-detail .card:hover > .glass-inner{
 /* Where backdrop-filter is missing the pane would be 3% white over a photo.
    Give the copy a solid enough ground to stay readable there. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .page-head--glass:has(> .photobg--studio) > .wrap,
-  .hero:has(> .photobg--studio) .hero-panel{background:rgb(8 12 20/.78)}
+  .page-head--glass:has(> .photobg--studio) > .wrap{background:rgb(8 12 20/.78)}
 }
 
 /* ---- Margin utilities, restated last (Jon 2026-09-15) ----------
