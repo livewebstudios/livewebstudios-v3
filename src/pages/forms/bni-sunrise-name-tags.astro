@@ -9,21 +9,32 @@
  * Disallow in robots.txt, filtered out of the sitemap in astro.config.mjs, and
  * linked from no menu. Reached by direct link only.
  *
- * FORM MECHANICS: Netlify Forms (form name "bni-name-tags"). Netlify detects
- * the form in the built HTML, so every field, hidden ones included, is in the
- * markup below; the script only fills values. The select is named "member" so
- * the picked name posts even with JS off. The page tries an AJAX POST to / for
- * the inline success panel and falls back to a normal POST if that fails, so a
- * submission is never lost.
+ * FORM MECHANICS (Jon 2026-12-03, second pass): the Google Sheet is the
+ * source of truth. SHEET_URL is a Google Apps Script web app bound to the
+ * sheet (source kept locally in scripts/bni-name-tags-apps-script.gs). On
+ * open, the page loads the live list from it; on send, the script writes the
+ * member's row and ticks "Info correct?", which turns the row green. A ticked
+ * row is LOCKED: the page disables the form for that member and the script
+ * refuses to overwrite it.
  *
- * Member list: src/data/bni-sunrise-name-tags.json (names, companies and
- * categories only; no contact details on this page).
+ * Every send also goes to Netlify Forms ("bni-name-tags") as a backup record
+ * and email. Netlify detects the form in the built HTML, so every field is in
+ * the markup below; the script only fills values and rebuilds the options.
+ * If both the sheet and the Netlify AJAX send fail, a normal POST goes out, so
+ * a submission is never lost. With SHEET_URL empty, the page runs on the
+ * baked list and Netlify alone.
+ *
+ * Baked fallback list: src/data/bni-sunrise-name-tags.json (names, companies
+ * and categories only; no contact details on this page).
  */
 import Base from "../../layouts/Base.astro";
 import Nav from "../../components/Nav.astro";
 import Footer from "../../components/Footer.astro";
 import Glass from "../../components/Glass.astro";
 import members from "../../data/bni-sunrise-name-tags.json";
+
+// Apps Script web app /exec URL for the name tags sheet. Empty = sheet sync off.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxvWgKOWF9J0rRLfASX3yOTNRWCdydDkjVEAJudMhNaAksWNg77xaenvLV5K1SvLNyDAg/exec";
 ---
 
 <Base
@@ -53,7 +64,7 @@ import members from "../../data/bni-sunrise-name-tags.json";
 
         <div id="bnt-form-wrap">
           <Glass class="reveal" innerClass="form-pad">
-            <form id="bnt-form" class="bnt-form" name="bni-name-tags" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+            <form id="bnt-form" class="bnt-form" name="bni-name-tags" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-sheet={SHEET_URL}>
               <input type="hidden" name="form-name" value="bni-name-tags" />
               <input type="hidden" name="original_company" value="" />
               <input type="hidden" name="original_category" value="" />
@@ -71,7 +82,7 @@ import members from "../../data/bni-sunrise-name-tags.json";
                         data-company={m.company}
                         data-category={m.category}
                         data-confirmed={m.confirmed ? "true" : "false"}
-                      >{m.name}</option>
+                      >{m.confirmed ? `${m.name} ✓` : m.name}</option>
                     ))}
                     <option value="NEW">I'm not on the list</option>
                   </select>
@@ -79,7 +90,7 @@ import members from "../../data/bni-sunrise-name-tags.json";
                 <p class="bnt-err" id="bnt-pick-err" hidden>Pick your name first, or choose "I'm not on the list."</p>
               </div>
 
-              <p id="bnt-already" class="bnt-already" aria-live="polite" hidden>You already confirmed this one. Change anything and send again if it's wrong.</p>
+              <p id="bnt-locked" class="bnt-locked" aria-live="polite" hidden><strong>You're locked in.</strong> This tag is confirmed and on Dave's list. Need a change? Tell Jon.</p>
 
               <div class="bnt-grid">
                 <div class="bnt-fields">
@@ -142,17 +153,20 @@ import members from "../../data/bni-sunrise-name-tags.json";
   <Footer />
 
   <script is:inline>
-    /* Prefill from the picked option, mirror the fields into the tag preview,
-       validate with inline messages, then AJAX to Netlify Forms. If the AJAX
-       send fails, fall back to a normal POST so nothing is lost. */
+    /* The Google Sheet is the source of truth (see the header comment).
+       Load the live list, prefill from the picked member, mirror the fields
+       into the tag preview, lock members whose row is ticked, validate with
+       inline messages, then send to the sheet and to Netlify Forms. */
     (function () {
       var form = document.getElementById("bnt-form");
       if (!form) return;
+      var sheetUrl = form.dataset.sheet || "";
       var wrap = document.getElementById("bnt-form-wrap");
       var success = document.getElementById("bnt-success");
       var pick = document.getElementById("bnt-pick");
-      var already = document.getElementById("bnt-already");
+      var lockedLine = document.getElementById("bnt-locked");
       var ok = document.getElementById("bnt-ok");
+      var note = form.elements.note;
       var btn = form.querySelector(".bnt-send");
       var btnLabel = btn.textContent;
       var fields = {
@@ -161,6 +175,7 @@ import members from "../../data/bni-sunrise-name-tags.json";
         category: document.getElementById("bnt-category")
       };
       var originals = { tag_name: "", company: "", category: "" };
+      var EMPTY = { tag_name: "", company: "", category: "" };
 
       /* JS takes over validation so the messages are ours, not the browser's.
          With JS off, the native required checks still apply. */
@@ -191,28 +206,94 @@ import members from "../../data/bni-sunrise-name-tags.json";
         setError(ok, "bnt-ok-err", false);
       }
 
-      pick.addEventListener("change", function () {
+      /* A ticked row in the sheet locks that member: fields shown, nothing
+         editable, no send. Unticking the row in the sheet unlocks it. */
+      function setLocked(on) {
+        lockedLine.hidden = !on;
+        form.classList.toggle("is-locked", on);
+        Object.keys(fields).forEach(function (key) { fields[key].disabled = on; });
+        ok.disabled = on;
+        note.disabled = on;
+        btn.disabled = on;
+        if (on) ok.checked = false;
+      }
+
+      function optionFor(name) {
+        return Array.prototype.find.call(pick.options, function (o) { return o.value === name; });
+      }
+
+      function markOption(opt, confirmed) {
+        opt.dataset.confirmed = confirmed ? "true" : "false";
+        opt.textContent = confirmed ? opt.value + " ✓" : opt.value;
+      }
+
+      function applyPick() {
         var opt = pick.options[pick.selectedIndex];
-        setError(pick, "bnt-pick-err", false);
-        if (pick.value === "NEW") {
-          originals = { tag_name: "", company: "", category: "" };
-          already.hidden = true;
-        } else {
+        if (!pick.value) { originals = EMPTY; setLocked(false); }
+        else if (pick.value === "NEW") { originals = EMPTY; setLocked(false); }
+        else {
           originals = {
             tag_name: opt.value,
             company: opt.dataset.company || "",
             category: opt.dataset.category || ""
           };
-          already.hidden = opt.dataset.confirmed !== "true";
+          setLocked(opt.dataset.confirmed === "true");
         }
-        Object.keys(fields).forEach(function (key) {
-          fields[key].value = originals[key];
-          fields[key].removeAttribute("aria-invalid");
-        });
-        ["bnt-name-err", "bnt-company-err", "bnt-category-err"].forEach(function (id) {
-          document.getElementById(id).hidden = true;
-        });
+        Object.keys(fields).forEach(function (key) { fields[key].value = originals[key]; });
+        clearErrors();
         updatePreview();
+      }
+
+      /* Rebuild the dropdown from the live sheet, keeping any current pick. */
+      function buildOptions(list) {
+        var current = pick.value;
+        var placeholder = pick.options[0];
+        var newOpt = optionFor("NEW");
+        pick.innerHTML = "";
+        pick.appendChild(placeholder);
+        list.forEach(function (m) {
+          var o = document.createElement("option");
+          o.value = m.name;
+          o.dataset.company = m.company || "";
+          o.dataset.category = m.category || "";
+          markOption(o, m.confirmed === true);
+          pick.appendChild(o);
+        });
+        pick.appendChild(newOpt);
+        if (current && optionFor(current)) {
+          pick.value = current;
+          var opt = optionFor(current);
+          /* Only the lock state can change under a member who's mid-edit. */
+          if (current !== "NEW") setLocked(opt.dataset.confirmed === "true");
+        } else if (current) {
+          pick.value = "";
+          applyPick();
+        } else {
+          placeholder.selected = true;
+        }
+      }
+
+      function loadSheet() {
+        if (!sheetUrl) return Promise.resolve(null);
+        return fetch(sheetUrl, { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.ok && Array.isArray(data.members) && data.members.length) {
+              buildOptions(data.members);
+            }
+            return data;
+          })
+          .catch(function () { return null; });
+      }
+
+      loadSheet();
+
+      pick.addEventListener("change", function () {
+        applyPick();
+        /* Locked here may be stale if Jon unticked the row since the page
+           opened. Ask the sheet again; loadSheet unlocks it if so. */
+        var opt = pick.options[pick.selectedIndex];
+        if (sheetUrl && opt && opt.dataset.confirmed === "true") loadSheet();
       });
 
       Object.keys(fields).forEach(function (key) {
@@ -227,13 +308,28 @@ import members from "../../data/bni-sunrise-name-tags.json";
         if (ok.checked) setError(ok, "bnt-ok-err", false);
       });
 
+      function resetButton() {
+        btn.disabled = false;
+        btn.textContent = btnLabel;
+      }
+
+      function showSuccess() {
+        document.getElementById("bnt-first").textContent = fields.tag_name.value.split(/\s+/)[0];
+        var opt = optionFor(pick.value);
+        if (opt && pick.value !== "NEW") markOption(opt, true);
+        wrap.hidden = true;
+        success.classList.add("show");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        success.focus({ preventScroll: true });
+      }
+
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
+        if (form.classList.contains("is-locked")) return;
 
         Object.keys(fields).forEach(function (key) {
           fields[key].value = fields[key].value.trim();
         });
-        var note = form.elements.note;
         note.value = note.value.trim();
         updatePreview();
 
@@ -255,36 +351,58 @@ import members from "../../data/bni-sunrise-name-tags.json";
 
         btn.disabled = true;
         btn.textContent = "Sending…";
+        var fd = new FormData(form);
+
+        /* 1. The sheet. Plain-text JSON body keeps it a simple CORS request. */
+        var sheet = null;
+        if (sheetUrl) {
+          try {
+            var r = await fetch(sheetUrl, {
+              method: "POST",
+              body: JSON.stringify(Object.fromEntries(fd.entries()))
+            });
+            sheet = await r.json();
+          } catch (err) { sheet = null; }
+          /* Netlify still records it below, but the row won't turn green. */
+          if (!sheet || !sheet.ok) console.warn("BNI name tags: sheet write failed", sheet);
+        }
+        if (sheet && sheet.ok === false && sheet.error === "locked") {
+          var opt = optionFor(pick.value);
+          if (opt) markOption(opt, true);
+          resetButton();
+          applyPick();
+          lockedLine.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        /* 2. Netlify Forms: backup record and email. */
+        var netlifyOk = false;
         try {
           var res = await fetch("/", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams(new FormData(form)).toString()
+            body: new URLSearchParams(fd).toString()
           });
-          if (!res.ok) throw new Error("netlify forms " + res.status);
-          document.getElementById("bnt-first").textContent = fields.tag_name.value.split(/\s+/)[0];
-          wrap.hidden = true;
-          success.classList.add("show");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          success.focus({ preventScroll: true });
-        } catch (err) {
-          HTMLFormElement.prototype.submit.call(form);
-        }
+          netlifyOk = res.ok;
+        } catch (err) { netlifyOk = false; }
+
+        if ((sheet && sheet.ok) || netlifyOk) showSuccess();
+        else HTMLFormElement.prototype.submit.call(form);
       });
 
       /* Some members will confirm a tag for a colleague: start clean. */
       document.getElementById("bnt-again").addEventListener("click", function () {
         form.reset();
-        originals = { tag_name: "", company: "", category: "" };
+        originals = EMPTY;
         clearErrors();
-        already.hidden = true;
+        setLocked(false);
         updatePreview();
-        btn.disabled = false;
-        btn.textContent = btnLabel;
+        resetButton();
         success.classList.remove("show");
         wrap.hidden = false;
         wrap.scrollIntoView({ behavior: "smooth", block: "start" });
         pick.focus({ preventScroll: true });
+        loadSheet();
       });
     })();
   </script>
@@ -310,11 +428,17 @@ import members from "../../data/bni-sunrise-name-tags.json";
   .bnt-err { color: #fca5a5; font-size: 0.86rem; line-height: 1.5; margin: 0; }
   .bnt-form [aria-invalid="true"] { border-color: #f87171; }
 
-  .bnt-already {
-    margin: -0.2rem 0 1.3rem; padding: 0.75rem 0.95rem; border-left: 2px solid var(--cyan);
-    background: rgba(56, 189, 248, 0.07); border-radius: 0 var(--r-sm) var(--r-sm) 0;
-    color: var(--ink); font-size: 0.9rem; line-height: 1.5;
+  .bnt-locked {
+    margin: -0.2rem 0 1.3rem; padding: 0.8rem 0.95rem; border-left: 2px solid #4ade80;
+    background: rgba(74, 222, 128, 0.08); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    color: var(--ink); font-size: 0.92rem; line-height: 1.5;
   }
+  .bnt-locked strong { color: #86efac; }
+
+  /* Locked member: everything visible, nothing editable. */
+  .bnt-form :is(input, textarea):disabled { opacity: 0.55; cursor: not-allowed; }
+  .bnt-form.is-locked .bnt-check { opacity: 0.45; cursor: not-allowed; }
+  .is-locked .bnt-send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
 
   /* Mobile first: fields, then the tag under them. Side by side from 760px. */
   .bnt-grid { display: grid; gap: 0.6rem 2rem; grid-template-columns: minmax(0, 1fr); }
