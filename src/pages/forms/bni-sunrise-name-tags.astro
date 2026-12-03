@@ -1,0 +1,379 @@
+---
+/**
+ * /forms/bni-sunrise-name-tags: each BNI Sunrise member confirms the name,
+ * company and category on their new printed name tag (Jon 2026-12-03). It
+ * replaces the Google Sheet sent 2026-11-23, which members without a Google
+ * sign-in could not open. Dave Matteson (AlphaGraphics) prints from the list.
+ *
+ * PRIVATE PAGE: noindex meta here, X-Robots-Tag on /forms/* in netlify.toml,
+ * Disallow in robots.txt, filtered out of the sitemap in astro.config.mjs, and
+ * linked from no menu. Reached by direct link only.
+ *
+ * FORM MECHANICS: Netlify Forms (form name "bni-name-tags"). Netlify detects
+ * the form in the built HTML, so every field, hidden ones included, is in the
+ * markup below; the script only fills values. The select is named "member" so
+ * the picked name posts even with JS off. The page tries an AJAX POST to / for
+ * the inline success panel and falls back to a normal POST if that fails, so a
+ * submission is never lost.
+ *
+ * Member list: src/data/bni-sunrise-name-tags.json (names, companies and
+ * categories only; no contact details on this page).
+ */
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import Glass from "../../components/Glass.astro";
+import members from "../../data/bni-sunrise-name-tags.json";
+---
+
+<Base
+  title="BNI Sunrise Name Tags | Live Web Studios"
+  description="BNI Sunrise members confirm the name, company and category for their new printed name tag."
+  canonical="https://livewebstudios.com/forms/bni-sunrise-name-tags"
+  noindex={true}
+>
+  <Nav />
+
+  <main>
+    <section class="page-head page-head--glass">
+      <div class="wrap">
+        <span class="eyebrow is-center mb-lg">BNI SUNRISE CHAPTER</span>
+        <h1 class="page-h1">New name tags. <em>Check yours.</em></h1>
+        <p class="page-lede">Pick your name, fix anything that's wrong, and confirm. Whatever you send here is exactly what gets printed.</p>
+      </div>
+    </section>
+
+    <section class="sec-pad">
+      <div class="wrap form-wrap">
+        <div id="bnt-success" class="form-success" role="status" tabindex="-1">
+          <div class="big">Locked in.</div>
+          <p>Thanks, <span id="bnt-first">friend</span>. Dave's got it from here.</p>
+          <button type="button" id="bnt-again" class="bnt-again">Fix another tag</button>
+        </div>
+
+        <div id="bnt-form-wrap">
+          <Glass class="reveal" innerClass="form-pad">
+            <form id="bnt-form" class="bnt-form" name="bni-name-tags" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+              <input type="hidden" name="form-name" value="bni-name-tags" />
+              <input type="hidden" name="original_company" value="" />
+              <input type="hidden" name="original_category" value="" />
+              <input type="hidden" name="changed" value="none" />
+              <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+              <div class="field">
+                <label for="bnt-pick">Your name</label>
+                <div class="bnt-select">
+                  <select id="bnt-pick" name="member" required aria-describedby="bnt-pick-err">
+                    <option value="" disabled selected>Find your name…</option>
+                    {members.map((m) => (
+                      <option
+                        value={m.name}
+                        data-company={m.company}
+                        data-category={m.category}
+                        data-confirmed={m.confirmed ? "true" : "false"}
+                      >{m.name}</option>
+                    ))}
+                    <option value="NEW">I'm not on the list</option>
+                  </select>
+                </div>
+                <p class="bnt-err" id="bnt-pick-err" hidden>Pick your name first, or choose "I'm not on the list."</p>
+              </div>
+
+              <p id="bnt-already" class="bnt-already" aria-live="polite" hidden>You already confirmed this one. Change anything and send again if it's wrong.</p>
+
+              <div class="bnt-grid">
+                <div class="bnt-fields">
+                  <div class="field">
+                    <label for="bnt-name">Name on your tag</label>
+                    <p class="field-hint" id="bnt-name-hint">The way you want it printed, e.g. Bill instead of William.</p>
+                    <input type="text" id="bnt-name" name="tag_name" required autocomplete="off" autocapitalize="words" data-prev="name" aria-describedby="bnt-name-hint bnt-name-err" />
+                    <p class="bnt-err" id="bnt-name-err" hidden>Your name can't be blank.</p>
+                  </div>
+                  <div class="field">
+                    <label for="bnt-company">Company</label>
+                    <p class="field-hint" id="bnt-company-hint">Check for typos.</p>
+                    <input type="text" id="bnt-company" name="company" required autocomplete="off" data-prev="company" aria-describedby="bnt-company-hint bnt-company-err" />
+                    <p class="bnt-err" id="bnt-company-err" hidden>Add your company.</p>
+                  </div>
+                  <div class="field">
+                    <label for="bnt-category">Category</label>
+                    <p class="field-hint" id="bnt-category-hint">Check for typos.</p>
+                    <input type="text" id="bnt-category" name="category" required autocomplete="off" data-prev="category" aria-describedby="bnt-category-hint bnt-category-err" />
+                    <p class="bnt-err" id="bnt-category-err" hidden>Add your category.</p>
+                  </div>
+                </div>
+
+                <div class="bnt-preview" aria-hidden="true">
+                  <span class="bnt-preview__cap">YOUR TAG</span>
+                  <div class="bnt-tag">
+                    <div class="bnt-tag__band">BNI SUNRISE</div>
+                    <div class="bnt-tag__body">
+                      <div class="bnt-tag__name is-empty" data-out="name" data-ph="Your Name">Your Name</div>
+                      <div class="bnt-tag__company is-empty" data-out="company" data-ph="Company">Company</div>
+                      <div class="bnt-tag__category is-empty" data-out="category" data-ph="Category">Category</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bnt-confirm">
+                <label class="bnt-check" for="bnt-ok">
+                  <input type="checkbox" id="bnt-ok" name="confirmed" value="yes" required aria-describedby="bnt-ok-err" />
+                  <span>I checked for typos. Print it exactly like this.</span>
+                </label>
+                <p class="bnt-err" id="bnt-ok-err" hidden>Check the box first. That's what tells Dave it's good to print.</p>
+              </div>
+
+              <div class="field">
+                <label for="bnt-note">Anything Dave should know? <span class="opt">(optional)</span></label>
+                <textarea id="bnt-note" name="note" class="short" rows="3"></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary bnt-send">Lock in my tag →</button>
+              </div>
+            </form>
+          </Glass>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <script is:inline>
+    /* Prefill from the picked option, mirror the fields into the tag preview,
+       validate with inline messages, then AJAX to Netlify Forms. If the AJAX
+       send fails, fall back to a normal POST so nothing is lost. */
+    (function () {
+      var form = document.getElementById("bnt-form");
+      if (!form) return;
+      var wrap = document.getElementById("bnt-form-wrap");
+      var success = document.getElementById("bnt-success");
+      var pick = document.getElementById("bnt-pick");
+      var already = document.getElementById("bnt-already");
+      var ok = document.getElementById("bnt-ok");
+      var btn = form.querySelector(".bnt-send");
+      var btnLabel = btn.textContent;
+      var fields = {
+        tag_name: document.getElementById("bnt-name"),
+        company: document.getElementById("bnt-company"),
+        category: document.getElementById("bnt-category")
+      };
+      var originals = { tag_name: "", company: "", category: "" };
+
+      /* JS takes over validation so the messages are ours, not the browser's.
+         With JS off, the native required checks still apply. */
+      form.noValidate = true;
+
+      function updatePreview() {
+        Object.keys(fields).forEach(function (key) {
+          var input = fields[key];
+          var out = form.querySelector('[data-out="' + input.dataset.prev + '"]');
+          var v = input.value.trim();
+          out.textContent = v || out.dataset.ph;
+          out.classList.toggle("is-empty", !v);
+        });
+      }
+
+      function setError(input, errId, on) {
+        var err = document.getElementById(errId);
+        err.hidden = !on;
+        if (on) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+
+      function clearErrors() {
+        setError(pick, "bnt-pick-err", false);
+        setError(fields.tag_name, "bnt-name-err", false);
+        setError(fields.company, "bnt-company-err", false);
+        setError(fields.category, "bnt-category-err", false);
+        setError(ok, "bnt-ok-err", false);
+      }
+
+      pick.addEventListener("change", function () {
+        var opt = pick.options[pick.selectedIndex];
+        setError(pick, "bnt-pick-err", false);
+        if (pick.value === "NEW") {
+          originals = { tag_name: "", company: "", category: "" };
+          already.hidden = true;
+        } else {
+          originals = {
+            tag_name: opt.value,
+            company: opt.dataset.company || "",
+            category: opt.dataset.category || ""
+          };
+          already.hidden = opt.dataset.confirmed !== "true";
+        }
+        Object.keys(fields).forEach(function (key) {
+          fields[key].value = originals[key];
+          fields[key].removeAttribute("aria-invalid");
+        });
+        ["bnt-name-err", "bnt-company-err", "bnt-category-err"].forEach(function (id) {
+          document.getElementById(id).hidden = true;
+        });
+        updatePreview();
+      });
+
+      Object.keys(fields).forEach(function (key) {
+        fields[key].addEventListener("input", function () {
+          updatePreview();
+          if (fields[key].value.trim()) {
+            setError(fields[key], fields[key].getAttribute("aria-describedby").split(" ")[1], false);
+          }
+        });
+      });
+      ok.addEventListener("change", function () {
+        if (ok.checked) setError(ok, "bnt-ok-err", false);
+      });
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        Object.keys(fields).forEach(function (key) {
+          fields[key].value = fields[key].value.trim();
+        });
+        var note = form.elements.note;
+        note.value = note.value.trim();
+        updatePreview();
+
+        clearErrors();
+        var bad = [];
+        if (!pick.value) { setError(pick, "bnt-pick-err", true); bad.push(pick); }
+        if (!fields.tag_name.value) { setError(fields.tag_name, "bnt-name-err", true); bad.push(fields.tag_name); }
+        if (!fields.company.value) { setError(fields.company, "bnt-company-err", true); bad.push(fields.company); }
+        if (!fields.category.value) { setError(fields.category, "bnt-category-err", true); bad.push(fields.category); }
+        if (!ok.checked) { setError(ok, "bnt-ok-err", true); bad.push(ok); }
+        if (bad.length) { bad[0].focus(); return; }
+
+        var changed = Object.keys(fields).filter(function (key) {
+          return fields[key].value !== originals[key];
+        });
+        form.elements.original_company.value = originals.company;
+        form.elements.original_category.value = originals.category;
+        form.elements.changed.value = changed.length ? changed.join(",") : "none";
+
+        btn.disabled = true;
+        btn.textContent = "Sending…";
+        try {
+          var res = await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(new FormData(form)).toString()
+          });
+          if (!res.ok) throw new Error("netlify forms " + res.status);
+          document.getElementById("bnt-first").textContent = fields.tag_name.value.split(/\s+/)[0];
+          wrap.hidden = true;
+          success.classList.add("show");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          success.focus({ preventScroll: true });
+        } catch (err) {
+          HTMLFormElement.prototype.submit.call(form);
+        }
+      });
+
+      /* Some members will confirm a tag for a colleague: start clean. */
+      document.getElementById("bnt-again").addEventListener("click", function () {
+        form.reset();
+        originals = { tag_name: "", company: "", category: "" };
+        clearErrors();
+        already.hidden = true;
+        updatePreview();
+        btn.disabled = false;
+        btn.textContent = btnLabel;
+        success.classList.remove("show");
+        wrap.hidden = false;
+        wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+        pick.focus({ preventScroll: true });
+      });
+    })();
+  </script>
+</Base>
+
+<style>
+  .form-wrap { max-width: 920px; }
+
+  /* 16px inputs so iOS Safari doesn't zoom on focus; 44px+ tap targets. */
+  .bnt-form .field :is(input, select, textarea) { font-size: 1rem; min-height: 48px; }
+  .bnt-form .field textarea.short { min-height: 88px; }
+  .field-hint { color: var(--muted); font-size: 0.85rem; line-height: 1.55; margin: -0.15rem 0 0.15rem; }
+
+  /* The sitewide select has appearance:none and no arrow; add one. */
+  .bnt-select { position: relative; }
+  .bnt-select select { width: 100%; padding-right: 2.6rem; }
+  .bnt-select::after {
+    content: ""; position: absolute; right: 1.05rem; top: 50%; width: 9px; height: 9px;
+    border-right: 2px solid var(--cyan-soft); border-bottom: 2px solid var(--cyan-soft);
+    transform: translateY(-70%) rotate(45deg); pointer-events: none;
+  }
+
+  .bnt-err { color: #fca5a5; font-size: 0.86rem; line-height: 1.5; margin: 0; }
+  .bnt-form [aria-invalid="true"] { border-color: #f87171; }
+
+  .bnt-already {
+    margin: -0.2rem 0 1.3rem; padding: 0.75rem 0.95rem; border-left: 2px solid var(--cyan);
+    background: rgba(56, 189, 248, 0.07); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    color: var(--ink); font-size: 0.9rem; line-height: 1.5;
+  }
+
+  /* Mobile first: fields, then the tag under them. Side by side from 760px. */
+  .bnt-grid { display: grid; gap: 0.6rem 2rem; grid-template-columns: minmax(0, 1fr); }
+  .bnt-preview { margin: 0.4rem 0 1.6rem; }
+  .bnt-preview__cap {
+    display: block; margin-bottom: 0.55rem; font-family: var(--mono); font-size: 0.7rem;
+    letter-spacing: 0.14em; color: var(--muted);
+  }
+
+  /* The name tag itself: white card, chapter-red band. aspect-ratio is a floor,
+     not a cap, so a long company name grows the card instead of spilling out. */
+  .bnt-tag {
+    aspect-ratio: 3 / 2; display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  .bnt-tag__band {
+    flex: none; background: #A41018; color: #fff; padding: 0.55rem 1rem;
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em;
+  }
+  .bnt-tag__body {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.35rem;
+    padding: 1.1rem 1.2rem 1.3rem; text-align: center; min-width: 0;
+  }
+  .bnt-tag__body > div { overflow-wrap: anywhere; text-wrap: balance; }
+  .bnt-tag__name { font-size: clamp(1.6rem, 7vw, 2rem); font-weight: 800; line-height: 1.08; color: #111; letter-spacing: -0.01em; }
+  .bnt-tag__company { font-size: 1rem; font-weight: 600; line-height: 1.3; color: #2b2b2b; margin-top: 0.2rem; }
+  .bnt-tag__category { font-size: 0.86rem; font-weight: 600; line-height: 1.3; color: #A41018; }
+  .bnt-tag .is-empty { color: #b9b9b9; }
+
+  .bnt-confirm { margin: 0.2rem 0 1.4rem; }
+  .bnt-check {
+    display: flex; align-items: center; gap: 0.8rem; min-height: 48px; padding: 0.6rem 0.9rem;
+    border: 1px solid var(--line-field); border-radius: var(--r-sm); background: rgba(5, 7, 11, 0.6);
+    color: var(--ink-soft); font-size: 0.98rem; line-height: 1.4; cursor: pointer;
+  }
+  .bnt-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--cyan); cursor: pointer; }
+  .bnt-check:has(input:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .bnt-check:has(input[aria-invalid="true"]) { border-color: #f87171; }
+  .bnt-confirm .bnt-err { margin-top: 0.5rem; }
+
+  .bnt-send { width: 100%; justify-content: center; min-height: 50px; }
+
+  .form-success { display: none; text-align: center; padding: 3rem 1.5rem 3.5rem; }
+  .form-success.show { display: block; }
+  .form-success:focus { outline: none; }
+  .form-success .big { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 700; color: var(--cyan-soft); line-height: 1.05; }
+  .form-success p { color: var(--ink); margin-top: 0.9rem; }
+  .bnt-again {
+    margin-top: 1.1rem; min-height: 44px; padding: 0.5rem 0.8rem; background: none; border: 0;
+    color: var(--cyan-soft); font: inherit; font-size: 0.92rem; text-decoration: underline;
+    text-underline-offset: 3px; cursor: pointer;
+  }
+  .bnt-again:hover { color: var(--ink-soft); }
+  .bnt-again:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
+
+  @media (min-width: 760px) {
+    .bnt-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: start; }
+    .bnt-preview { margin: 0; position: sticky; top: calc(var(--strip-h) + var(--nav-h) + 1.25rem); }
+    .bnt-tag__name { font-size: 1.85rem; }
+    .bnt-send { width: auto; }
+  }
+</style>
