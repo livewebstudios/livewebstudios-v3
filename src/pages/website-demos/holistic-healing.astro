@@ -1,0 +1,141 @@
+---
+/**
+ * /website-demos/holistic-healing (Jon 2026-12-03, 26_12_03_website-demos_handoff.md)
+ * Indexable landing for the holistic healing demo set. Replaces the old
+ * public/demos/holistic-healing/index.html (the review page that greeted the
+ * client by name), which now 301s here from public/_redirects. Keeps its look:
+ * demos/landing.css, the three hero shots, swatches and notes block. Client
+ * name, logo and the "little bar in the corner" note (the switcher bar was
+ * removed from the demos) are gone. Demos stay noindexed.
+ */
+import DemoLanding from "../../layouts/DemoLanding.astro";
+import DemoCrumbs from "../../components/DemoCrumbs.astro";
+import DemoBrief from "../../components/DemoBrief.astro";
+
+const D = "../demos/holistic-healing/demos/";
+const demos = [
+  {
+    num: 1, mod: "garden", key: "1-botanical", name: "Garden Room", btn: "SEE GARDEN ROOM",
+    img: "1-botanical/images/hero.jpg", w: 1800, h: 1344,
+    alt: "A sunlit healing studio with a linen-covered treatment table, arched niches and green plants",
+    line: "Sage green and cream, soft arches, plants everywhere. Calm and bright.",
+  },
+  {
+    num: 2, mod: "golden", key: "2-sanctuary", name: "Golden Hour", btn: "SEE GOLDEN HOUR",
+    img: "2-sanctuary/images/hero.jpg", w: 2000, h: 1131,
+    alt: "Sunset over a quiet lake ringed by green wooded hills",
+    line: "Sunset over the lake, deep forest greens. Warm and a little dramatic.",
+  },
+  {
+    num: 3, mod: "watercolor", key: "3-watercolor", name: "Watercolor Sketchbook", btn: "SEE WATERCOLOR",
+    img: "3-watercolor/images/still-life.jpg", w: 1400, h: 1045,
+    alt: "Watercolor of a singing bowl, a candle, a mug of tea and a jar of green sprigs on a windowsill",
+    line: "Painted paper and pastel washes. The softest of the three…it feels handmade.",
+  },
+].map((d) => ({ ...d, href: `${D}${d.key}/index.html`, about: `${D}${d.key}/about/index.html` }));
+
+/* THE BRIEF (Jon 2026-12-03): the client's words, each answered by the demos. Source in DECISIONS.md. */
+const brief = {
+  title: "She loved the butterflies. So they're on every page.",
+  items: [
+    { said: "I like the first one, the garden room.", built: "turned Garden Room into her full site, with her logo's maroon and mauve as accents." },
+    { said: "Group trainings include an Ayurvedic vegetarian lunch", built: "put it in the shop as she wrote it. Sessions and the retreat book right on the page." },
+    { said: "Can we add a tab or an easy way to click on the home page for gift certificates", built: "added gift certificates one tap from the top of her home page. With a butterfly on it." },
+  ],
+  accent: "var(--brand)",
+  display: "'Cormorant Garamond', Georgia, serif",
+  close: "Every Live Web Studios site starts this way. The client's words first, then three answers.",
+};
+---
+
+<DemoLanding
+  slug="holistic-healing"
+  ogImage="images/og-demos-holistic-healing.jpg"
+  ogImageAlt="Brass singing bowl, mallet and sage on a black stone plinth"
+  industry="Holistic Healing"
+  title="Holistic Healing Website Design | Live Web Studios"
+  description="Three holistic healing website design demos for a Reiki and coaching practice in northern New Jersey. Home and about pages, three moods."
+  fonts="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400;500;600&family=Marcellus&family=Playfair+Display&display=swap"
+  stylesheets={[`${D}landing.css`]}
+  demos={demos.map((d) => ({ name: d.name, description: d.line, href: d.href }))}
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top__inner">
+      <DemoCrumbs industry="Holistic Healing" />
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="note">
+      <div class="wrap">
+        <h1>Holistic healing website design, three moods.</h1>
+        <p>A demo for a Reiki and life coaching practice in northern New Jersey. Same words and prices in all three holistic healing website designs, each with a home page and an about page.</p>
+        <p><strong>Best on a full screen for now.</strong> Phone tuning comes once you pick one.</p>
+      </div>
+    </section>
+
+    <DemoBrief {...brief} />
+
+    <section class="ideas" aria-label="The three designs">
+      <div class="wrap ideas__grid">
+        {demos.map((d) => (
+          <article class={`idea idea--${d.mod}`}>
+            <a class="idea__shot" href={d.href} target="_blank" rel="noopener" aria-label={`Open design ${d.num}, ${d.name}, opens in a new tab`}>
+              <img src={`${D}${d.img}`} alt={d.alt} width={d.w} height={d.h} loading={d.num === 1 ? undefined : "lazy"} />
+              <span class="idea__num">{d.num}</span>
+            </a>
+            <div class="idea__body">
+              <h2>{d.name}</h2>
+              <p>{d.line}</p>
+              <ul class="swatches" aria-hidden="true"><li></li><li></li><li></li><li></li></ul>
+              <div class="idea__links">
+                <a class="btn" href={d.href} target="_blank" rel="noopener">{d.btn}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                <a class="link" href={d.about} target="_blank" rel="noopener">ABOUT PAGE<span class="visually-hidden"> (opens in a new tab)</span></a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="notes">
+      <div class="wrap notes__grid">
+        <div>
+          <h2>What's inside these holistic healing website demos</h2>
+          <p>Same copy in all three, so only the feel changes.</p>
+        </div>
+        <ul class="notes__list">
+          <li><strong>The logo stays put.</strong> Its maroon and mauve are the accents.</li>
+          <li><strong>The butterflies are new.</strong> They fly, and a few land.</li>
+          <li><strong>The photos are stand-ins</strong> until the practice's own go in.</li>
+          <li><strong>The shop is laid out.</strong> Checkout comes once a design is picked.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="close">
+      <div class="wrap">
+        <h2>Want a website that feels like your practice?</h2>
+        <p>Tell me about your work. We can take a little from each&hellip;or start fresh.</p>
+        <p class="close__cta">Let's talk.</p>
+        <a class="btn" href="../contact.html">REACH OUT</a>
+        <p class="sign">Jon</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__inner">
+      <span>Live Web Studios, North Jersey web design since 2004. See the <a href="../work.html">portfolio</a> or <a href="../industries/healthcare.html">healthcare website design</a>.</span>
+      <span class="foot__lws">Powered by <a href="../index.html">Live Web Studios</a>
+        <a href="../index.html"><img src="../images/verifiedsecured.png" alt="Verified &amp; Secured by Live Web Studios" width="150" height="37" loading="lazy" /></a></span>
+    </div>
+  </footer>
+</DemoLanding>
+
+<style is:global>
+  .top .lws-crumbs { color: var(--ink-strong); }
+  .close .btn { margin: 6px 0 22px; }
+</style>

@@ -1,0 +1,87 @@
+/* NHA three demos: landing page (the chooser). Handoff section 7.
+   Navy and orange, Jost for everything, Instrument Serif for the H1 and the big numbers. */
+:root{
+  --font:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --wrap:1320px;
+  --gut:clamp(16px,3vw,40px);
+  --line:rgba(var(--white-rgb),.16);
+  --card:rgba(var(--white-rgb),.06);
+  --soft:rgba(var(--white-rgb),.88);
+}
+body{background:var(--navy);color:var(--white);font-family:var(--font);font-size:17px;line-height:1.5}
+
+/* ---------- header ---------- */
+.top{background:var(--paper-lt);color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px var(--gut);border-bottom:3px solid var(--orange)}
+.top__logo{width:auto;height:78px}
+.top__by{font-size:12px;font-weight:600;letter-spacing:.2em;text-align:right}
+
+/* ---------- intro ---------- */
+.intro{position:relative;overflow:hidden;padding:clamp(36px,5.2vw,76px) var(--gut) clamp(28px,3.4vw,46px)}
+.intro__inner{position:relative;max-width:var(--wrap);margin:0 auto}
+.intro h1{font:400 clamp(46px,6.6vw,96px)/.98 var(--serif);letter-spacing:-.01em;max-width:18ch;text-wrap:balance;margin-bottom:clamp(18px,2vw,26px)}
+.intro__lede{max-width:60ch;font-size:clamp(17px,1.35vw,20px);color:var(--soft)}
+.intro__note{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:14px;font-weight:500;letter-spacing:.04em}
+.intro__note::before{content:"";flex:none;width:34px;height:2px;background:var(--orange)}
+/* the 45 degree diagonal from the logo, top left to bottom right, clear of the text */
+.intro__diag{position:absolute;left:62%;top:-2px;width:170vmax;height:3px;background:var(--orange);transform-origin:0 50%;transform:rotate(45deg);box-shadow:0 0 26px rgba(var(--orange-rgb),.6);pointer-events:none}
+
+/* ---------- the four cards ---------- */
+.opts{max-width:calc(var(--wrap) + 2 * var(--gut));margin:0 auto;padding:0 var(--gut);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;perspective:1600px}
+.opt{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--card);border:1px solid var(--line);padding:20px 22px 24px}
+.opt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--orange);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease-out)}
+.opt:hover::after,.opt:focus-within::after{transform:scaleX(1)}
+
+.opt__title{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;font-size:clamp(17px,1.5vw,21px);font-weight:500;letter-spacing:.16em;line-height:1.1}
+.opt__num{font:400 clamp(54px,5vw,72px)/.8 var(--serif);letter-spacing:0;color:var(--orange-lt);transition:transform .4s var(--ease-out)}
+.opt:hover .opt__num,.opt:focus-within .opt__num{transform:translateX(6px)}
+
+.opt__shot{position:relative;display:block;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:rgba(var(--white-rgb),.08)}
+.opt__shot img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;scale:1.045}
+
+.opt__idea{margin-top:16px;font-size:clamp(18px,1.5vw,21px);line-height:1.35}
+.opt__facts{margin:14px 0 12px;border-top:1px solid var(--line)}
+.opt__facts>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.opt__facts dt,.opt__label{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--orange-lt)}
+.opt__facts dd{margin:0;color:var(--soft)}
+.opt__move{color:var(--soft);margin-bottom:20px}
+.opt__label{margin-right:8px}
+
+.btn{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;margin-top:auto;padding:6px 6px 6px 22px;border-radius:40px;background:var(--white);color:var(--navy);font-size:14px;font-weight:500;letter-spacing:.14em;line-height:1}
+.btn__arrow{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--white);font-size:17px;transition:transform .35s var(--ease-out)}
+.btn:hover .btn__arrow,.btn:focus-visible .btn__arrow,.ask__btn:hover .btn__arrow,.ask__btn:focus-visible .btn__arrow{transform:translateX(4px)}
+
+/* ---------- the ask ---------- */
+.ask{margin-top:clamp(28px,3.6vw,52px);background:var(--orange);color:var(--navy);padding:clamp(30px,4vw,54px) var(--gut)}
+.ask__inner{max-width:var(--wrap);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px 48px;flex-wrap:wrap}
+.ask h2{flex:1 1 520px;font:400 clamp(30px,3.4vw,46px)/1.05 var(--serif);letter-spacing:-.005em;max-width:34ch;text-wrap:balance}
+.ask__act{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ask__btn{display:inline-flex;align-items:center;gap:12px;padding:6px 6px 6px 24px;border-radius:40px;background:var(--navy);color:var(--white);font-size:14px;font-weight:500;letter-spacing:.14em;line-height:1}
+.ask__btn .btn__arrow{background:var(--white);color:var(--navy)}
+.ask__tel{font-size:20px;font-weight:600;letter-spacing:.04em;padding:8px 0;border-bottom:2px solid var(--navy)}
+
+/* ---------- footer ---------- */
+.site-footer{font-family:var(--font)}
+.site-footer__info,.site-footer__copy,.site-footer__lws p{color:var(--soft)}
+
+/* ---------- first paint hold: the JS entrance takes over as soon as it runs.
+   If the script never runs, these show themselves after a beat. ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .intro h1,.intro__lede,.intro__note,.opt{opacity:0;animation:nha-show 0s linear 1.6s forwards}
+  .is-ready .intro h1,.is-ready .intro__lede,.is-ready .intro__note,.is-ready .opt{opacity:1;animation:none}
+}
+@keyframes nha-show{to{opacity:1}}
+
+/* ---------- smaller screens ---------- */
+@media (max-width:900px){
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .intro__diag{left:84%}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .top__logo{height:58px}
+  .top__by{font-size:11px;letter-spacing:.16em;max-width:15ch}
+  .opt{padding:16px 16px 20px;border-radius:16px}
+  .opt__facts>div{grid-template-columns:104px minmax(0,1fr)}
+  .ask__act{gap:16px}
+}

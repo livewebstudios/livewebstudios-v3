@@ -1,0 +1,32 @@
+/* NHA three demos: brand tokens.
+   Colors sampled from the logo file. Contrast pairs are measured in the handoff, section 5.5.
+   Rules that follow from the measurements:
+   - Navy is the only text color allowed on orange (5.43:1).
+   - White on orange fails (3.33:1). Never.
+   - Orange on white or paper fails for text. Lines, bars and dots only.
+   - Small orange labels on light tiles use --orange-dk. On navy use --orange-lt. */
+:root{
+  --navy:#00133D;        /* logo field and lettering */
+  --orange:#DD6E00;      /* logo monogram */
+  --orange-dk:#954A00;   /* logo shadow stroke */
+  --orange-lt:#F28A1E;   /* small orange text on navy only */
+  --grey:#545454;        /* logo grey field */
+  --paper:#E6ECF5;       /* demo 2 sheet */
+  --paper-lt:#EEF2F8;    /* demo 2 nav, title block */
+  --board:#D9D6CF;       /* demo 3 board */
+  --white:#FFFFFF;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-inout:cubic-bezier(.65,0,.35,1);
+
+  /* channel values, for rgba() mixes */
+  --navy-rgb:0,19,61;
+  --orange-rgb:221,110,0;
+  --white-rgb:255,255,255;
+
+  /* shared scaffolding sizes */
+  --callbar-h:56px;      /* pinned CALL bar on phones */
+  --focus-ring:var(--orange);
+  --z-nav:40;
+  --z-dialog:60;
+  --z-callbar:70;
+}

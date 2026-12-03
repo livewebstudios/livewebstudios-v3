@@ -1,0 +1,55 @@
+---
+/* Visible breadcrumb for the /website-demos/<slug> landings. Sits where the
+   client logo used to be. Matches the BreadcrumbList in DemoLanding's JSON-LD.
+   Colour and font come from the landing it sits in; this only sets size and
+   spacing. Nav text ALL CAPS per the LWS rule. */
+interface Props {
+  industry: string;
+  class?: string;
+}
+const { industry, class: cls } = Astro.props;
+---
+
+<nav class:list={["lws-crumbs", cls]} aria-label="Breadcrumb">
+  <ol>
+    <li><a href="../index.html">LIVE WEB STUDIOS</a></li>
+    <li><a href="../work.html">PORTFOLIO</a></li>
+    <li aria-current="page">{industry.toUpperCase()} WEBSITE DEMOS</li>
+  </ol>
+</nav>
+
+<style>
+  .lws-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+  }
+  .lws-crumbs li + li::before {
+    content: "/";
+    margin: 0 0.75em;
+    opacity: 0.45;
+  }
+  .lws-crumbs a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .lws-crumbs a:hover,
+  .lws-crumbs a:focus-visible {
+    border-bottom-color: currentColor;
+  }
+  .lws-crumbs [aria-current] {
+    opacity: 0.7;
+  }
+  @media (max-width: 560px) {
+    .lws-crumbs ol { font-size: 11px; letter-spacing: 0.12em; }
+    .lws-crumbs li + li::before { margin: 0 0.5em; }
+  }
+</style>

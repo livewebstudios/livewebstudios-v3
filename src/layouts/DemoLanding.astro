@@ -1,0 +1,157 @@
+---
+/**
+ * DemoLanding: standalone shell for the /website-demos/<slug> landing pages
+ * (Jon 2026-12-03, 26_12_03_website-demos_handoff.md).
+ *
+ * Each landing keeps the look of the client chooser page it came from, so this
+ * layout loads ONLY that set's original stylesheets (copied under
+ * public/demos/<slug>/) and none of the sitewide chrome: no Base, no Nav, no
+ * global.css. It owns the SEO head instead: title, description, canonical,
+ * Open Graph, Twitter, and the JSON-LD graph (WebPage + BreadcrumbList +
+ * ItemList of the three demos, publisher Live Web Studios). No client names
+ * anywhere in here; the demos themselves carry the branding and are noindexed.
+ *
+ * Paths: pages build to /website-demos/<slug>.html, one folder deep, so every
+ * internal reference passed in starts with "../". Canonical and og:image are
+ * the two sanctioned absolute URLs.
+ */
+interface Demo {
+  name: string;
+  description: string;
+  /* relative to the landing page, e.g. "../demos/architect/curb-appeal/index.html" */
+  href: string;
+}
+interface Props {
+  slug: string;
+  industry: string; // "Architect", used in "Architect Website Demos"
+  title: string; // under 60 chars
+  description: string; // under 155 chars
+  ogImage?: string; // path from site root, e.g. "images/og-default.jpg"
+  ogImageAlt?: string;
+  stylesheets: string[];
+  fonts?: string; // a Google Fonts css2 URL, when the original landing used one
+  preloadFonts?: string[];
+  scripts?: string[]; // deferred, in order
+  htmlClass?: string;
+  bodyClass?: string;
+  demos: Demo[];
+}
+const {
+  slug,
+  industry,
+  title,
+  description,
+  ogImage = "images/og-default.jpg",
+  ogImageAlt,
+  stylesheets,
+  fonts,
+  preloadFonts = [],
+  scripts = [],
+  htmlClass,
+  bodyClass,
+  demos,
+} = Astro.props;
+
+const SITE = "https://livewebstudios.com";
+const canonical = `${SITE}/website-demos/${slug}`;
+const ogImageUrl = `${SITE}/${ogImage.replace(/^\//, "")}`;
+const ogIsCard = /\/images\/og-[a-z-]+\.jpg$/.test(ogImageUrl);
+const pageName = `${industry} Website Demos`;
+const abs = (href: string) => `${SITE}/${href.replace(/^(\.\.\/)+/, "")}`;
+
+const publisher = {
+  "@type": "Organization",
+  "@id": `${SITE}/#organization`,
+  name: "Live Web Studios",
+  url: SITE,
+  logo: `${SITE}/images/logoRGB.png`,
+};
+const jsonld = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: "en-US",
+      isPartOf: { "@type": "WebSite", name: "Live Web Studios", url: SITE },
+      breadcrumb: { "@id": `${canonical}#breadcrumb` },
+      mainEntity: { "@id": `${canonical}#demos` },
+      primaryImageOfPage: ogImageUrl,
+      publisher,
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${canonical}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Portfolio", item: `${SITE}/work` },
+        { "@type": "ListItem", position: 3, name: pageName, item: canonical },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${canonical}#demos`,
+      name: pageName,
+      numberOfItems: demos.length,
+      itemListElement: demos.map((d, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "CreativeWork",
+          name: `${d.name}: ${industry.toLowerCase()} website demo ${i + 1}`,
+          description: d.description,
+          url: abs(d.href),
+          creator: { "@id": `${SITE}/#organization` },
+        },
+      })),
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en" class={htmlClass}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Live Web Studios" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    {ogIsCard && <meta property="og:image:width" content="1200" />}
+    {ogIsCard && <meta property="og:image:height" content="630" />}
+    {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+    <!-- GA4: replace G-XXXXXXXXXX -->
+
+    <link rel="icon" type="image/png" sizes="240x240" href="../images/favicxon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+    {htmlClass?.includes("no-js") && (
+      <script is:inline>document.documentElement.classList.replace('no-js','js')</script>
+    )}
+    {fonts && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+    {fonts && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {fonts && <link rel="stylesheet" href={fonts} />}
+    {preloadFonts.map((f) => <link rel="preload" as="font" type="font/woff2" href={f} crossorigin />)}
+    {stylesheets.map((href) => <link rel="stylesheet" href={href} />)}
+    {scripts.map((src) => <script is:inline defer src={src}></script>)}
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

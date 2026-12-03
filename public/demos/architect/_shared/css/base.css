@@ -1,0 +1,80 @@
+/* NHA three demos: shared base.
+   Reset, accessibility helpers, pinned CALL bar, footer skeleton, form states.
+   Each demo restyles the footer, form and call bar in its own demo.css. */
+
+/* ---------- reset ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body,h1,h2,h3,h4,p,figure,blockquote,dl,dd,ul,ol,address{margin:0}
+ul,ol{padding:0;list-style:none}
+address{font-style:normal}
+body{min-height:100svh;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+img,svg,video{display:block;max-width:100%}
+img{height:auto}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+[hidden]{display:none !important}
+
+/* ---------- accessibility ---------- */
+.visually-hidden{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:100;background:var(--white);color:var(--navy);padding:12px 18px;border-radius:6px;font-weight:600;letter-spacing:.08em}
+.skip-link:focus{top:12px}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+/* on orange surfaces the ring turns navy */
+.on-orange:focus-visible,.on-orange :focus-visible{outline-color:var(--navy)}
+/* honeypot: off screen, out of the tab order (tabindex="-1" in markup) */
+.hp-field{position:absolute !important;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* ---------- motion helpers (see _shared/js/motion.js) ---------- */
+.line-mask{display:block;overflow:hidden}
+.line-mask>.line{display:block;will-change:transform}
+.tilt-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s var(--ease-out);
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(var(--white-rgb),.22) 0%,rgba(var(--white-rgb),0) 55%)}
+.is-tilting>.tilt-glare{opacity:1}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .tilt-glare{display:none}
+}
+
+/* ---------- pinned CALL bar, phones only ---------- */
+.callbar{display:none}
+@media (max-width:767px){
+  .callbar{display:flex;align-items:center;justify-content:center;position:fixed;left:0;right:0;bottom:0;z-index:var(--z-callbar);
+    height:calc(var(--callbar-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
+    background:var(--orange);color:var(--navy);font-weight:700;letter-spacing:.1em;font-size:15px}
+  .callbar:focus-visible{outline-color:var(--navy);outline-offset:-5px}
+  /* keep page content clear of the bar */
+  body{padding-bottom:calc(var(--callbar-h) + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---------- footer skeleton: same content on every page, each demo styles it ---------- */
+.site-footer{background:var(--navy);color:var(--white);display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:20px 40px;padding:18px 28px;font-size:13px;line-height:1.5}
+.site-footer a{text-underline-offset:3px}
+.site-footer a:hover{text-decoration:underline}
+.site-footer__brand img{width:auto;height:48px}
+.site-footer__info{display:flex;flex-wrap:wrap;gap:0 10px}
+.site-footer__info strong{flex-basis:100%;font-weight:500}
+.site-footer__links ul{display:flex;flex-wrap:wrap;gap:4px 16px;letter-spacing:.14em;font-size:12px}
+.site-footer__links a{display:inline-block;padding:4px 0}
+.site-footer__lws{display:grid;gap:4px;justify-items:start}
+.site-footer__lws img{width:150px;height:auto;opacity:1}
+@media (max-width:900px){
+  .site-footer{grid-template-columns:1fr 1fr;padding:24px 20px}
+}
+@media (max-width:560px){
+  .site-footer{grid-template-columns:1fr}
+}
+
+/* ---------- form states (see _shared/js/form.js) ---------- */
+.form-status{margin:0}
+.form-status:empty{display:none}
+form[data-state="sent"]>*:not(.form-status){display:none}
+
+/* ---------- tap targets on small screens: footer links get a 44px row ---------- */
+@media (max-width:900px){
+  .site-footer__info a,.site-footer__links a{display:inline-flex;align-items:center;min-height:44px;padding:0}
+  .site-footer__info{flex-direction:column;align-items:flex-start;gap:0}
+  .site-footer__info span{padding:2px 0 4px}
+}

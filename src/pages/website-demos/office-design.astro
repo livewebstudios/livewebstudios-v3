@@ -1,0 +1,125 @@
+---
+/**
+ * /website-demos/office-design (Jon 2026-12-03, 26_12_03_website-demos_handoff.md)
+ * Indexable landing for the office design demo set. Keeps the look of the
+ * original chooser (riworkplace repo @ 4c47fb4, build/index.html): base, kit
+ * and chooser CSS, the three screenshots. Client logo, name and contact
+ * details are gone. Demos are exact copies under public/demos/office-design/,
+ * noindexed.
+ */
+import DemoLanding from "../../layouts/DemoLanding.astro";
+import DemoCrumbs from "../../components/DemoCrumbs.astro";
+import DemoBrief from "../../components/DemoBrief.astro";
+
+const D = "../demos/office-design/";
+const demos = [
+  {
+    num: 1,
+    key: "blue-hour",
+    name: "BLUE HOUR",
+    title: "Blue Hour",
+    pitch: "Deep navy and big photography. Each room lights up as you scroll to it.",
+  },
+  {
+    num: 2,
+    key: "cross-section",
+    name: "CROSS SECTION",
+    title: "Cross Section",
+    pitch: "The fast one. Everything a buyer wants in the first two screens.",
+  },
+  {
+    num: 3,
+    key: "move-in-day",
+    name: "MOVE-IN DAY",
+    title: "Move-In Day",
+    pitch: "Scroll the hero and bare drywall becomes a finished room. Then the team moves in.",
+  },
+].map((d) => ({ ...d, href: `${D}${d.key}/index.html` }));
+
+/* THE BRIEF (Jon 2026-12-03): the client's words, each answered by the demos. Source in DECISIONS.md. */
+const brief = {
+  title: "Their clients can't picture the room. So every demo shows it.",
+  items: [
+    { said: "Our photos sell the job better than anything we could write.", built: "made Blue Hour almost all photography. Each room lights up as you reach it." },
+    { said: "The people who hire us are busy. Get to the point.", built: "built Cross Section to answer a buyer in two screens." },
+    { said: "Show them how an empty space becomes an office.", built: "built Move-In Day around it. Bare drywall turns into the finished room as you scroll." },
+  ],
+  accent: "var(--blue)",
+  pad: "0",
+  display: "var(--f-instrument)",
+  close: "Every Live Web Studios site starts this way. The client's words first, then three answers.",
+};
+---
+
+<DemoLanding
+  slug="office-design"
+  ogImage="images/og-demos-office-design.jpg"
+  ogImageAlt="Model of a desk, chair and pendant lamp on a black stone plinth"
+  industry="Office Design"
+  title="Office Design Website Examples | Live Web Studios"
+  description="Three office design website demos for a design-build firm in northern New Jersey. Same words, three home pages, three ways to show the work."
+  htmlClass="no-js"
+  bodyClass="chooser"
+  preloadFonts={[`${D}assets/fonts/instrument-serif-latin-400-normal.woff2`, `${D}assets/fonts/manrope-latin-700-normal.woff2`]}
+  stylesheets={[`${D}assets/css/base.css`, `${D}assets/css/kit.css`, `${D}assets/css/chooser.css`]}
+  demos={demos.map((d) => ({ name: d.name, description: d.pitch, href: d.href }))}
+>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="head" id="top">
+    <div class="wrap head-in">
+      <DemoCrumbs industry="Office Design" />
+      <nav class="pick-nav" aria-label="The three demos">
+        <ul>
+          {demos.map((d) => (
+            <li><a href={d.href} target="_blank" rel="noopener"><span class="pick-nav-n">{d.num}</span> {d.name}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap pick">
+    <div class="pick-intro">
+      <p class="label pick-label">OFFICE DESIGN WEBSITE DEMOS</p>
+      <h1 class="pick-h1">Office design website, three home pages.</h1>
+      <p class="pick-line">A demo for an office design-build firm in northern New Jersey. Same words on all three office design website demos. Each one shows the finished room a different way.</p>
+      <p class="pick-line pick-note"><strong>Best on a full screen for now.</strong> Phone tuning comes once you pick one.</p>
+    </div>
+
+    <DemoBrief {...brief} />
+    <ol class="pick-grid">
+      {demos.map((d) => (
+        <li class={`opt opt-${d.key}`}>
+          <a class="opt-shot" href={d.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src={`${D}assets/img/chooser/${d.key}-1440.jpg`} srcset={`${D}assets/img/chooser/${d.key}-800.jpg 800w, ${D}assets/img/chooser/${d.key}-1440.jpg 1440w`} sizes="(min-width: 1024px) 30vw, 92vw" width="1440" height="900" alt={`First screen of office design website demo ${d.num}, ${d.title}`} loading="lazy" decoding="async" /></a>
+          <div class="opt-body">
+            <p class="opt-n" aria-hidden="true">{d.num}</p>
+            <h2 class="opt-name">{d.name}</h2>
+            <p class="opt-pitch">{d.pitch}</p>
+            <a class="btn btn-primary" href={d.href} target="_blank" rel="noopener">OPEN {d.num}<span class="visually-hidden"> (opens in a new tab)</span></a>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <section class="pick-cta" aria-labelledby="cta-title">
+      <h2 id="cta-title" class="pick-cta-h">Want an office design website that shows the room before the walk-through?</h2>
+      <p class="pick-line">Reach out. Tell me what you build.</p>
+      <a class="btn btn-primary" href="../contact.html">LET'S TALK</a>
+    </section>
+  </main>
+  <footer class="pick-foot">
+    <div class="wrap pick-foot-in">
+      <span>Live Web Studios. North Jersey web design since 2004. <a href="../work.html">See the portfolio</a> or <a href="../industries/b2b.html">B2B website design</a>.</span>
+      <a href="../index.html"><img class="foot-badge" src="../images/verifiedsecured.png" width="150" height="37" alt="Verified and secured by Live Web Studios" loading="lazy" decoding="async" /></a>
+      <a class="foot-built" href="../index.html">Built by Live Web Studios</a>
+    </div>
+  </footer>
+</DemoLanding>
+
+<style is:global>
+  .pick-note { margin-top: var(--s-4); color: var(--ink); }
+  .pick-note strong { font-weight: 700; }
+  .pick-cta { margin-top: clamp(var(--s-7), 7vw, var(--s-9)); padding-top: var(--s-6); border-top: 2px solid var(--ink); max-width: 60rem; }
+  .pick-cta-h { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
+  .pick-cta .btn { margin-top: var(--s-5); min-width: 160px; }
+  .pick-foot a:not(.foot-built) { text-decoration: underline; text-underline-offset: 3px; }
+  .head .lws-crumbs { padding-block: var(--s-4); }
+</style>

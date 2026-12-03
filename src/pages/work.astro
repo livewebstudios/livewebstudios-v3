@@ -27,6 +27,58 @@ const projects = REBUILDS.map((r) => ({
   external: Boolean(r.href),
   body: r.body,
 }));
+
+/* Website Demos (Jon 2026-12-03): the demo sets the /three-demos skill ships
+   before a build. Named by industry, never by client. Images are one branded
+   set (same black plinth, same cyan rim light), generated in Higgsfield with
+   gpt_image_2_6, so the row reads as one family even though the industries
+   differ. Every card links to its indexable landing at
+   website-demos/<slug>.html on this site; the demos themselves are copied
+   under public/demos/<slug>/ and noindexed (26_12_03_website-demos_handoff.md).
+   Nothing here links to a *.netlify.app preview. Jon 2026-12-03: do NOT add
+   Bergen Area, Targeteers or WJG Architects here. */
+const pickers = [
+  {
+    cat: "3 options",
+    title: "Architect Website Demos",
+    img: "images/portfolio/demos-architect.jpg",
+    alt: "White architectural model of a house on a black stone plinth",
+    href: "website-demos/architect.html",
+    body: "Three directions for an architect's home page, all built around one ask: less text, less scrolling, less white space.",
+  },
+  {
+    cat: "3 options",
+    title: "Office Design Website Demos",
+    img: "images/portfolio/demos-office-design.jpg",
+    alt: "Model of a desk, chair and pendant lamp on a black stone plinth",
+    href: "website-demos/office-design.html",
+    body: "Three home pages for an office design-build firm. Same words, three designs: one in deep navy, one fast and practical, one that builds the room as you scroll.",
+  },
+  {
+    cat: "3 options",
+    title: "Chimney Service Website Demos",
+    img: "images/portfolio/demos-chimney.jpg",
+    alt: "Brick chimney with a black cap on a black stone plinth",
+    href: "website-demos/chimney-service.html",
+    body: "Three demos, each with a Home page and a Services page. One takes the chimney apart, one reads top to bottom, one starts with what you see.",
+  },
+  {
+    cat: "3 options",
+    title: "Hi-end Photography Website Demos",
+    img: "images/portfolio/demos-photography.jpg",
+    alt: "Black camera with a large lens on a black stone plinth",
+    href: "website-demos/hi-end-photography.html",
+    body: "Three directions for a fine-art photographer. Same photos, same words, three very different rooms: a dark gallery, a magazine, a bright color story.",
+  },
+  {
+    cat: "3 options",
+    title: "Holistic Healing Website Demos",
+    img: "images/portfolio/demos-holistic-healing.jpg",
+    alt: "Brass singing bowl, mallet and sage on a black stone plinth",
+    href: "website-demos/holistic-healing.html",
+    body: "Three moods for a Reiki and coaching practice, each with a home page and an about page: a garden room, a golden lakefront, a watercolor sketchbook.",
+  },
+];
 ---
 
 <Base
@@ -75,6 +127,32 @@ const projects = REBUILDS.map((r) => ({
       </div>
     </section>
 
+    <!-- WEBSITE DEMOS (results of the /three-demos skill) -->
+    <section class="sec-pad" id="client-pickers">
+      <div class="wrap">
+        <div class="sec-head center reveal">
+          <span class="eyebrow">BEFORE THE BUILD</span>
+          <h2>Website Demos</h2>
+          <p class="page-lede">Before we build, the client picks. Three finished home pages, same words, three different designs. They open each one and tell us which feels like them.</p>
+        </div>
+        <div class="work-grid work-grid--pickers">
+          {pickers.map((p) => (
+            <article class="work-card reveal">
+              <a class="work-thumb work-thumb--img" href={p.href} target="_blank" rel="noopener" aria-label={`See the ${p.title} (opens in a new tab)`}>
+                <img src={p.img} alt={p.alt} {...imageSize(p.img)} loading="lazy" decoding="async" />
+              </a>
+              <div class="work-meta">
+                <span class="work-cat">{p.cat}</span>
+                <h3 class="work-title">{p.title}</h3>
+                <p>{p.body}</p>
+                <a class="more" href={p.href} target="_blank" rel="noopener">SEE THE DEMOS →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
     <!-- CTA -->
     <!-- Photo URL is set inline, not in the stylesheet: styles are inlined into
          every page at every depth, so a url() written in global.css would
@@ -103,6 +181,21 @@ const projects = REBUILDS.map((r) => ({
   .work-grid {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 1rem;
+  }
+  /* Five picker cards: three across, then two. */
+  .work-grid--pickers {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 1000px) {
+    .work-grid--pickers { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .work-grid--pickers { grid-template-columns: 1fr; }
+  }
+  /* The industry stills are centred compositions, not page tops. */
+  .work-grid--pickers .work-thumb--img img {
+    object-position: center;
   }
   /* Real thumbnails in the work grid; global .work-thumb stays the CSS
      placeholder for cards without imagery. Scoped here, not in global.css. */

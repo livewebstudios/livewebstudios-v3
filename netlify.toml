@@ -121,6 +121,17 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# Client demo sets hosted here (Jon 2026-12-03): /demos/architect,
+# /demos/office-design, /demos/chimney-service, /demos/hi-end-photography and
+# /demos/holistic-healing. Exact copies with client branding, so never indexed.
+# The indexable pages are the /website-demos/* landings that link to them.
+# robots.txt deliberately does NOT disallow /demos/: a crawl block would stop
+# Google from ever reading this noindex.
+[[headers]]
+  for = "/demos/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 # Hotlink assets: the Decap admin login pulls its logo from
 # livewebstudios.com/hlink/. Serve it, but keep it out of the index.
 [[headers]]

@@ -22,6 +22,15 @@
 /portfolio.html                                                        /work                        301
 
 
+# ===== WEBSITE DEMOS (Jon 2026-12-03) =====
+# The Holistic Healing demo set used to open on a client review page at
+# /demos/holistic-healing/index.html. That page is gone; the indexable
+# landing at /website-demos/holistic-healing replaces it. Old links fold in.
+/demos/holistic-healing                                                /website-demos/holistic-healing 301
+/demos/holistic-healing/                                               /website-demos/holistic-healing 301
+/demos/holistic-healing/index.html                                     /website-demos/holistic-healing 301
+
+
 # ===== EXPERT WITNESS (Jon 2026-09-22) =====
 # New page. The short /expert-witness slug is what goes on a business card and
 # in a directory listing, so it folds into the real URL rather than 404ing.

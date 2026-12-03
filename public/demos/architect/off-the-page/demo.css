@@ -1,0 +1,314 @@
+/* Demo 2, OFF THE PAGE.
+   The whole home page is one drawing sheet. The built house comes off the paper in color
+   and the handwritten notes are the menu.
+   Surface: blueprint paper with a 40px fine grid and a 200px major grid. Ink is navy.
+   Orange is for dots, one skewed bar and underlines only. Never text (2.95:1 on paper).
+   Mobile first: the sheet is a stacked flow by default and becomes one fixed sheet at 1024px. */
+
+:root{
+  --f-deco:"Poiret One","Jost",system-ui,sans-serif;
+  --f-hand:"Architects Daughter","Comic Sans MS",cursive;
+  --f-ui:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
+
+  --nav-h:68px;
+  --rule:1.5px;
+  --ink-soft:rgba(var(--navy-rgb),.78);
+  --ink-hair:rgba(var(--navy-rgb),.28);
+  --trace:color-mix(in srgb,var(--paper-lt) 96%,transparent);
+
+  /* edge fades for the drawing: left 11%, right 3%, top 7%, bottom 14% */
+  --fade-x:linear-gradient(90deg,transparent 0,#000 11%,#000 97%,transparent 100%);
+  --fade-y:linear-gradient(180deg,transparent 0,#000 7%,#000 86%,transparent 100%);
+
+  /* desktop sheet geometry */
+  --sheet-h:max(700px,calc(100svh - var(--nav-h)));
+  --h1:clamp(40px,3.75vw,60px);
+  --lead-end:calc(213px + 3 * var(--h1));
+  --tb-w:290px;
+  --strip-left:36px;
+  --strip-right:calc(var(--tb-w) + 40px);
+  --strip-w:calc(100% - var(--strip-left) - var(--strip-right));
+}
+@media (min-width:1360px){
+  :root{--strip-left:25.8%}
+}
+
+html{background:var(--navy);scroll-padding-top:calc(var(--nav-h) + 12px)}
+body{font-family:var(--f-ui);background:var(--navy);color:var(--navy)}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:var(--z-nav);height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:0 14px 0 16px;background:var(--paper-lt);border-bottom:var(--rule) solid var(--navy);color:var(--navy)}
+.nav__logo{flex:none;display:block}
+.nav__logo img{height:56px;width:auto}
+.nav__links{min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%)}
+.nav__links::-webkit-scrollbar{display:none}
+.nav__links ul{display:flex;gap:22px;padding-right:22px;font:500 13px/1 var(--f-ui);letter-spacing:.18em;white-space:nowrap}
+.nav__links a{display:block;padding:15px 0 13px;background:linear-gradient(var(--orange),var(--orange)) 0 calc(100% - 7px)/0 2px no-repeat;transition:background-size .3s var(--ease-out)}
+.nav__links a:hover,.nav__links a[aria-current="page"]{background-size:100% 2px}
+.nav__call{display:none;flex:none;background:var(--navy);color:var(--white);font:500 14px/1 var(--f-ui);letter-spacing:.08em;padding:13px 20px;border-radius:3px;white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-block;font:500 13px/1 var(--f-ui);letter-spacing:.16em;padding:15px 20px;border-radius:3px;color:var(--white);cursor:pointer;border:0;
+  background:linear-gradient(90deg,var(--orange) 0,var(--orange) 50%,var(--navy) 50%,var(--navy) 100%) 100% 0/201% 100% no-repeat;
+  transition:background-position .35s var(--ease-out),color .2s linear}
+.btn:hover,.btn:focus-visible{background-position:0 0;color:var(--navy)}
+.btn[disabled]{background-position:100% 0;color:var(--white);cursor:progress}
+.nav__call{background:linear-gradient(90deg,var(--orange) 0,var(--orange) 50%,var(--navy) 50%,var(--navy) 100%) 100% 0/201% 100% no-repeat;transition:background-position .35s var(--ease-out),color .2s linear}
+.nav__call:hover,.nav__call:focus-visible{background-position:0 0;color:var(--navy)}
+.txtlink{display:inline-block;font:500 13px/1 var(--f-ui);letter-spacing:.16em;padding:6px 0 5px;border-bottom:2px solid var(--orange)}
+.txtlink span{display:inline-block;transition:translate .3s var(--ease-out)}
+.txtlink:hover span{translate:5px 0}
+
+/* ---------- the sheet ---------- */
+.sheet{position:relative;isolation:isolate;overflow:hidden;background:var(--paper);color:var(--navy);display:flex;flex-direction:column;padding-bottom:30px}
+.sheet__grid{position:absolute;inset:-14px;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(var(--navy-rgb),.10) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--navy-rgb),.10) 1px,transparent 1px),
+    linear-gradient(rgba(var(--navy-rgb),.05) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--navy-rgb),.05) 1px,transparent 1px);
+  background-size:200px 200px,200px 200px,40px 40px,40px 40px;background-position:13px 13px}
+.sheet__sweep{position:absolute;inset:0;border-left:var(--rule) solid var(--navy);opacity:0;pointer-events:none}
+
+/* drawing stack: four registered layers on one 2000 x 1164 canvas */
+.draw{position:relative;width:100%;aspect-ratio:2000/1164;flex:none;pointer-events:none}
+.draw img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.draw__layer{mix-blend-mode:multiply;
+  -webkit-mask-image:var(--fade-x),var(--fade-y);mask-image:var(--fade-x),var(--fade-y);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+/* final frame by default: the line and dimension stages are spent, the blueprint holds */
+.draw__lines,.draw__dims{opacity:0}
+.draw__lines{--wipe:120;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--wipe) * 1% - 14%),transparent calc(var(--wipe) * 1%)),var(--fade-x),var(--fade-y);
+  mask-image:linear-gradient(90deg,#000 calc(var(--wipe) * 1% - 14%),transparent calc(var(--wipe) * 1%)),var(--fade-x),var(--fade-y);
+  -webkit-mask-composite:source-in,source-in;mask-composite:intersect,intersect}
+.draw__color{position:absolute;inset:0;filter:drop-shadow(0 10px 16px rgba(var(--navy-rgb),.24))}
+.draw__house{position:absolute;inset:0;
+  -webkit-mask-image:url("../_shared/img/otp-house-mask-alpha.png");mask-image:url("../_shared/img/otp-house-mask-alpha.png");
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.draw__photo{--flood:130;
+  -webkit-mask-image:radial-gradient(circle at 35% 62%,#000 calc(var(--flood) * 1% - 10%),transparent calc(var(--flood) * 1%));
+  mask-image:radial-gradient(circle at 35% 62%,#000 calc(var(--flood) * 1% - 10%),transparent calc(var(--flood) * 1%))}
+
+/* leaders, dots and the dashed arc. Positions are written by demo.js. Desktop only. */
+.ink{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:var(--navy);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ink__path{transition:stroke-width .2s linear}
+.ink__leader.is-hot .ink__path{stroke-width:2.2}
+.ink__dot,.ink__halo{fill:var(--orange);stroke:none}
+.ink__halo{opacity:0}
+.ink__arc{stroke-dasharray:3 7}
+
+/* left column */
+.lead{position:relative;padding:14px 20px 0}
+.eyebrow{font:500 12px/1.5 var(--f-ui);letter-spacing:.24em}
+.eyebrow span{display:block}
+.lead__h1{font:400 clamp(40px,11.5vw,56px)/1 var(--f-deco);text-transform:uppercase;letter-spacing:.02em;margin:14px 0 14px;-webkit-text-stroke:.6px var(--navy)}
+.lead__h1 span{display:block}
+.lead__rule{display:block;width:150px;height:4px;margin:0 0 20px 3px;background:var(--orange);transform:skewX(-45deg)}
+.lead__actions{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.lead__actions .txtlink{margin-left:16px}
+
+/* the four handwritten notes: the menu */
+.services{position:relative;padding:30px 20px 0}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.note{position:relative;transition:opacity .25s linear}
+/* the handoff asks for 55%. Navy at 55% on the paper measures 3.9:1, so the other notes drop to 62% (4.9:1) instead. */
+.notes.has-hot .note:not(.is-hot){opacity:.62}
+.note__link{display:block;min-height:118px;padding:12px 0 6px;border-top:var(--rule) solid var(--navy);font-family:var(--f-hand);color:var(--navy);
+  text-shadow:0 0 5px var(--paper),0 0 2px var(--paper)}
+.key{position:relative;display:grid;place-items:center;width:30px;height:30px;margin:0 0 8px;border-radius:50%;background:var(--paper-lt);font:400 15px/1 var(--f-hand);text-shadow:none}
+.key svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.key circle{fill:none;stroke:var(--navy);stroke-width:1.6}
+.key__n{position:relative}
+.note__name{position:relative;display:inline-block;font:400 20px/1.05 var(--f-hand);letter-spacing:.04em}
+.note__name::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1.5px;background:var(--orange);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease-out)}
+.note.is-hot .note__name::after,.note__link:hover .note__name::after,.note__link:focus-visible .note__name::after{transform:scaleX(1)}
+.note__line{display:block;font:400 16px/1.25 var(--f-hand);margin-top:7px}
+
+/* three circles: other built homes, sketch until you look at them */
+.circles{position:relative;display:block;align-self:flex-start;margin:30px 20px 0;color:var(--navy)}
+.circles__set{position:relative;flex:none;display:block;width:194px;height:92px}
+.circles__c{position:absolute;top:0;left:0;width:84px;height:84px;border-radius:50%;overflow:hidden;border:2.5px solid var(--navy);box-shadow:0 0 0 4px var(--paper);background:var(--navy);
+  transition:scale .4s var(--ease-out)}
+.circles__c--2{left:55px;top:6px}
+.circles__c--3{left:110px}
+.circles__c img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.25);transition:filter .4s linear}
+.circles__c--1 img{object-position:60% 50%}
+.circles__c--3 img{object-position:50% 30%}
+.circles__c::after{content:"";position:absolute;inset:0;background:var(--navy);mix-blend-mode:screen;transition:opacity .4s linear}
+.circles__c:hover,.circles:focus-visible .circles__c,.circles.is-seen .circles__c{scale:1.08;z-index:1}
+.circles.is-seen .circles__c{scale:1}
+.circles__c:hover img,.circles:focus-visible .circles__c img,.circles.is-seen .circles__c img{filter:none}
+.circles__c:hover::after,.circles:focus-visible .circles__c::after,.circles.is-seen .circles__c::after{opacity:0}
+.circles__label{display:block;margin-top:8px;white-space:nowrap;font:400 16px/1.2 var(--f-hand);text-shadow:0 0 5px var(--paper),0 0 2px var(--paper)}
+.circles__u{border-bottom:1.5px solid var(--orange)}
+
+/* title block: the proof, built like a real drawing title block */
+.tb{position:relative;margin:30px 20px 0;background:var(--paper-lt);color:var(--navy)}
+.tb__grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:54px 50px 58px;margin:0}
+.tb__cell{min-width:0;padding:9px 10px 0}
+.tb__cell--wide{grid-column:1 / -1}
+.tb dt{font:500 10px/1 var(--f-ui);letter-spacing:.2em;color:var(--ink-soft)}
+.tb dd{margin:6px 0 0;font:500 15px/1.1 var(--f-ui);letter-spacing:.06em;white-space:nowrap}
+.tb__cell--big dd{font-size:19px}
+.tb a{display:inline-block;background:linear-gradient(var(--orange),var(--orange)) 0 100%/0 1.5px no-repeat;transition:background-size .3s var(--ease-out);padding-bottom:2px}
+.tb a:hover,.tb a:focus-visible{background-size:100% 1.5px}
+.tb__rule{position:absolute;background:var(--navy);pointer-events:none}
+.tb__rule--t,.tb__rule--b,.tb__rule--h1,.tb__rule--h2{left:0;width:100%;height:var(--rule);transform-origin:0 50%}
+.tb__rule--t{top:0}.tb__rule--b{bottom:0}.tb__rule--h1{top:54px}.tb__rule--h2{top:104px}
+.tb__rule--l,.tb__rule--r,.tb__rule--v{top:0;height:100%;width:var(--rule);transform-origin:50% 0}
+.tb__rule--l{left:0}.tb__rule--r{right:0}.tb__rule--v{left:50%;top:54px;height:50px}
+.tb__replay{position:absolute;right:10px;bottom:11px;font:500 11px/1 var(--f-ui);letter-spacing:.2em;padding:9px 10px 8px;border:1px solid var(--navy);border-radius:2px;color:var(--navy);
+  transition:background-color .2s linear,color .2s linear}
+.tb__replay:hover{background:var(--navy);color:var(--white)}
+
+/* drafting crosshair, fine pointers only */
+.xhair{display:none}
+
+/* ---------- open states: trace-paper cards ---------- */
+.scrim{position:fixed;inset:var(--nav-h) 0 0 0;z-index:calc(var(--z-dialog) - 1);background:rgba(var(--navy-rgb),.2);opacity:0;pointer-events:none;transition:opacity .3s linear}
+html.has-dialog .scrim{opacity:1;pointer-events:auto}
+
+.card{position:fixed;z-index:var(--z-dialog);left:12px;right:12px;bottom:calc(var(--callbar-h) + 12px + env(safe-area-inset-bottom,0px));
+  max-height:calc(100svh - var(--nav-h) - var(--callbar-h) - 32px);overflow:auto;overscroll-behavior:contain;
+  background:var(--paper-lt);background:var(--trace);border:var(--rule) solid var(--navy);color:var(--navy);padding:24px 20px 22px;
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  box-shadow:0 18px 50px rgba(var(--navy-rgb),.24),0 2px 6px rgba(var(--navy-rgb),.14)}
+.card:focus{outline:none}
+.card:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+.card__close{position:absolute;right:10px;top:10px;width:38px;height:38px;display:grid;place-items:center;border:var(--rule) solid var(--navy);border-radius:50%;background:var(--paper-lt);color:var(--navy);font:400 22px/1 var(--f-ui);
+  transition:background-color .2s linear,color .2s linear}
+.card__close:hover{background:var(--navy);color:var(--white)}
+.card__key{display:flex;align-items:center;gap:8px;font:400 19px/1 var(--f-hand);letter-spacing:.04em;margin:0 48px 14px 0}
+.card__key .key{margin:0}
+.card__head{font:400 25px/1.18 var(--f-hand);margin:0 44px 12px 0}
+.card__body{font:400 16px/1.5 var(--f-ui)}
+.card__body--note{font-size:15px;margin-top:14px;color:var(--ink-soft)}
+.card__list li{position:relative;font:400 16px/1.35 var(--f-ui);padding:9px 0 9px 20px;border-bottom:1px solid var(--ink-hair)}
+.card__list li::before{content:"";position:absolute;left:2px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.card .btn{margin-top:18px}
+
+.card--work .card__head{margin-bottom:16px}
+.contact-sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.contact-sheet figure{min-width:0}
+.contact-sheet img{width:100%;aspect-ratio:4/3;object-fit:cover;border:var(--rule) solid var(--navy);background:var(--paper)}
+.contact-sheet figcaption{font:500 10.5px/1.3 var(--f-ui);letter-spacing:.1em;margin-top:5px}
+
+.card__portrait{width:140px;height:auto;border:var(--rule) solid var(--navy);margin-bottom:16px}
+.card__quote{margin-top:14px;padding-left:14px;border-left:3px solid var(--orange);font:400 19px/1.3 var(--f-hand)}
+
+.card__stamp{font:500 13px/1 var(--f-ui);letter-spacing:.3em;padding:4px 48px 14px 0;border-bottom:var(--rule) solid var(--navy)}
+.tform__row{display:grid;grid-template-columns:118px 1fr;align-items:center;min-height:50px;border-bottom:1px solid var(--ink-hair)}
+.tform__row--tall{align-items:start}
+.tform__row--tall label{padding-top:16px}
+.tform label{font:500 11px/1.25 var(--f-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--navy)}
+.tform input:not(.hp-field),.tform select,.tform textarea{width:100%;min-width:0;border:0;border-radius:0;background:transparent;color:var(--navy);font:400 17px/1.3 var(--f-hand);padding:12px 8px}
+.tform select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:26px;
+  background:linear-gradient(45deg,transparent 50%,var(--navy) 50%) calc(100% - 14px) 55%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--navy) 50%) calc(100% - 8px) 55%/6px 6px no-repeat}
+.tform textarea{display:block;resize:vertical;min-height:84px}
+.tform input:focus-visible,.tform select:focus-visible,.tform textarea:focus-visible{outline-offset:-2px}
+.tform [aria-invalid="true"]{box-shadow:inset 0 -2px 0 var(--orange-dk)}
+.form-status{font:400 15px/1.45 var(--f-ui);margin-top:14px}
+.form-status a{text-decoration:underline;text-underline-offset:3px;font-weight:500}
+form[data-state="sent"] .form-status{font:400 24px/1.25 var(--f-hand);margin-top:22px}
+
+/* ---------- footer and call bar ---------- */
+.site-footer{font-family:var(--f-ui)}
+.site-footer__copy{margin-top:2px;opacity:.85}
+.callbar{font-family:var(--f-ui);font-weight:600}
+
+/* ---------- 768 and up: room for the CALL button, wider cards ---------- */
+@media (min-width:768px){
+  :root{--nav-h:78px}
+  .nav{padding:0 28px 0 24px;gap:24px}
+  .nav__logo img{height:66px}
+  .nav__links ul{gap:30px}
+  .nav__call{display:block}
+  .lead{padding:18px 36px 0}
+  .services{padding:34px 36px 0}
+  .notes{grid-template-columns:repeat(4,1fr);gap:16px 22px}
+  .circles{margin:34px 36px 0}
+  .tb{margin:34px 36px 0}
+
+  .card{left:50%;right:auto;top:50%;bottom:auto;width:min(410px,calc(100vw - 32px));max-height:calc(100svh - var(--nav-h) - 32px);padding:28px 28px 26px}
+  .card--work{width:min(1040px,calc(100vw - 32px))}
+  .card--about{width:min(600px,calc(100vw - 32px));display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:start}
+  .card--form{width:min(450px,calc(100vw - 32px))}
+  .card__portrait{width:180px;margin:0}
+  .contact-sheet{grid-template-columns:repeat(5,1fr);gap:12px}
+}
+
+/* ---------- 768 to 1023: the lead on the left, the title block and circles beside it ---------- */
+@media (min-width:768px) and (max-width:1023px){
+  .sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"draw draw" "lead tb" "lead circles" "notes notes";align-items:start}
+  .sheet__grid,.sheet__sweep,.xhair{grid-area:auto}
+  .draw{grid-area:draw}
+  .lead{grid-area:lead}
+  .tb{grid-area:tb;margin:22px 36px 0 0}
+  .circles{grid-area:circles;margin:26px 36px 0 0;justify-self:start}
+  .services{grid-area:notes}
+}
+
+/* ---------- 1024 and up: one drawing sheet, one screen ---------- */
+@media (min-width:1024px){
+  .nav__links{overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .nav__links ul{gap:34px;padding-right:0}
+
+  .sheet{display:block;height:var(--sheet-h);padding:0}
+  .draw{position:absolute;right:1.4%;top:30px;width:min(calc(100% - 264px),81.25%,calc((var(--sheet-h) - 159px) * 1.7182))}
+  .ink{display:block}
+
+  .lead{position:absolute;left:36px;top:46px;width:330px;padding:0}
+  .lead__h1{font-size:var(--h1)}
+
+  .services{position:static;padding:0}
+  .notes{display:block}
+  .note{position:absolute;width:250px}
+  .note__link{min-height:0;padding:0;border-top:0}
+  .key{display:inline-grid;margin:0 8px 0 0;vertical-align:2px}
+  .note__name{font-size:22px;line-height:1}
+  .note__line{font-size:16px;margin:5px 0 0 40px}
+  .note--1{left:34px;top:max(calc(var(--lead-end) + 22px),48%)}
+  .note--4{left:34px;top:max(calc(var(--lead-end) + 118px),67%);width:310px}
+  .note--4 .note__name{font-size:20px}
+  .note--3{left:var(--strip-left);top:calc(var(--sheet-h) - 118px);width:calc(var(--strip-w) * .34)}
+  .note--2{left:calc(var(--strip-left) + var(--strip-w) * .37);top:calc(var(--sheet-h) - 118px);width:calc(var(--strip-w) * .31)}
+
+  .circles{position:absolute;display:block;margin:0;left:calc(var(--strip-left) + var(--strip-w) * .70);top:calc(var(--sheet-h) - 164px);width:200px}
+
+  .tb{position:absolute;margin:0;right:26px;bottom:26px;width:var(--tb-w);max-width:none}
+}
+@media (min-width:1360px){
+  .note__name{font-size:25px}
+  .note--4 .note__name{font-size:22px}
+  .note__line{font-size:16.5px}
+}
+
+/* crosshair only where there is a fine pointer and motion is welcome */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .xhair{display:block;position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s linear}
+  .xhair.is-on{opacity:1}
+  html.has-dialog .xhair,html.is-opening .xhair{opacity:0}
+  .xhair__h,.xhair__v{position:absolute;left:0;top:0;background:rgba(var(--navy-rgb),.25)}
+  .xhair__h{width:100%;height:1px}
+  .xhair__v{width:1px;height:100%}
+  .xhair.is-over-control .xhair__read{opacity:0}
+  .xhair__read{position:absolute;transition:opacity .15s linear;left:0;top:0;padding:3px 5px;background:var(--paper-lt);color:var(--navy);font:500 11px/1 var(--f-ui);letter-spacing:.1em;white-space:nowrap}
+}
+
+/* before the opening starts, hold everything but the paper and grid. A failsafe shows the page if demo.js never runs. */
+@media (prefers-reduced-motion:no-preference){
+  html.js:not(.is-ready) .sheet>:not(.sheet__grid){opacity:0;animation:d2-failsafe .01s linear 4.5s forwards}
+}
+@keyframes d2-failsafe{to{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .sheet__sweep{display:none}
+}
+
+/* touch: small text controls get a taller hit area without changing how they look */
+@media (pointer:coarse){
+  .txtlink,.tb a{position:relative}   /* .tb__replay is already absolutely positioned */
+  .txtlink::after,.tb a::after,.tb__replay::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;translate:0 -50%}
+}

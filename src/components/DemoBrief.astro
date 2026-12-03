@@ -1,0 +1,142 @@
+---
+/* "The brief" block for the /website-demos/<slug> landings (Jon 2026-12-03).
+   The client's own words in quotes, each one paired with what the demos do
+   about it. This is the headline of every landing: proof the demos were built
+   to a spec, not pulled from a template.
+   Fonts and colours come from the landing it sits in. A page can tune it with
+   --brief-accent (rules, numbers, the "SO WE" label), --brief-display (quote
+   font) and --brief-rule (hairlines) and --brief-pad (side padding, 0 when the page
+   already wraps it). No client names. Three quotes per page, no lead quote
+   (Jon 2026-12-03). */
+interface Item {
+  said: string; // the client's words, without quote marks
+  built: string; // what the demos do about it
+}
+interface Props {
+  title: string;
+  items: Item[];
+  close?: string;
+  accent?: string; // CSS colour or var() from the landing's own tokens
+  pad?: string; // side padding; "0" when the page already wraps it
+  display?: string; // quote font, usually the landing's headline font
+  weight?: string; // heading and quote weight, default 400
+  class?: string;
+}
+const { title, items, close, accent, pad, display, weight, class: cls } = Astro.props;
+const vars = [
+  accent && `--brief-accent:${accent}`,
+  pad && `--brief-pad:${pad}`,
+  display && `--brief-display:${display}`,
+  weight && `--brief-weight:${weight}`,
+].filter(Boolean).join(";");
+---
+
+<section class:list={["lws-brief", cls]} style={vars || undefined} aria-labelledby="lws-brief-title">
+  <div class="lws-brief__in">
+    <p class="lws-brief__eyebrow">THE BRIEF</p>
+    <h2 id="lws-brief-title" class="lws-brief__title">{title}</h2>
+
+    <ol class="lws-brief__list">
+      {items.map((it, i) => (
+        <li class="lws-brief__item">
+          <span class="lws-brief__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <blockquote class="lws-brief__said"><p>&ldquo;{it.said}&rdquo;</p></blockquote>
+          <p class="lws-brief__built"><span class="lws-brief__so">SO WE</span> {it.built}</p>
+        </li>
+      ))}
+    </ol>
+
+    {close && <p class="lws-brief__close">{close}</p>}
+  </div>
+</section>
+
+<style>
+  .lws-brief {
+    --_accent: var(--brief-accent, currentColor);
+    --_rule: var(--brief-rule, color-mix(in srgb, currentColor 22%, transparent));
+    position: relative;
+    margin-block: clamp(40px, 6vw, 88px);
+    color: inherit;
+  }
+  .lws-brief__in {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding-inline: var(--brief-pad, clamp(20px, 4vw, 40px));
+  }
+  .lws-brief__eyebrow {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--_accent);
+  }
+  .lws-brief__title {
+    margin: 0 0 clamp(24px, 3vw, 36px);
+    max-width: 22ch;
+    font-family: var(--brief-display, inherit);
+    font-size: clamp(28px, 3.6vw, 46px);
+    font-weight: var(--brief-weight, 400);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .lws-brief blockquote { margin: 0; }
+  .lws-brief blockquote p { margin: 0; }
+
+  /* Said / built pairs. Three across on a wide screen. */
+  .lws-brief__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(24px, 4vw, 56px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lws-brief__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 16px;
+    align-content: start;
+    padding: 22px 0 24px;
+    border-top: 1px solid var(--_rule);
+  }
+  .lws-brief__n {
+    grid-row: span 2;
+    padding-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--_accent);
+  }
+  .lws-brief__said p {
+    font-family: var(--brief-display, inherit);
+    font-weight: var(--brief-weight, 400);
+    font-size: clamp(19px, 1.7vw, 23px);
+    line-height: 1.3;
+  }
+  .lws-brief__built {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    opacity: 0.9;
+  }
+  .lws-brief__so {
+    margin-right: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--_accent);
+  }
+  .lws-brief__close {
+    margin: clamp(20px, 3vw, 32px) 0 0;
+    padding-top: 22px;
+    max-width: 60ch;
+    border-top: 1px solid var(--_rule);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  /* Three quotes per page (Jon 2026-12-03): one row of three, or a single column. */
+  @media (max-width: 900px) {
+    .lws-brief__list { grid-template-columns: 1fr; }
+  }
+</style>

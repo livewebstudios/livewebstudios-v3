@@ -1,0 +1,120 @@
+---
+/**
+ * /website-demos/hi-end-photography (Jon 2026-12-03, 26_12_03_website-demos_handoff.md)
+ * Indexable landing for the photography demo set. Keeps the look of the
+ * original chooser (vysynphotos repo @ 6528501, build/index.html): base and
+ * landing CSS, the card art and its one-line descriptions. Client logo, name
+ * and the "Prepared for" footer are gone. Demos are exact copies under
+ * public/demos/hi-end-photography/, noindexed. "Hi-end" is Jon's spelling.
+ */
+import DemoLanding from "../../layouts/DemoLanding.astro";
+import DemoCrumbs from "../../components/DemoCrumbs.astro";
+import DemoBrief from "../../components/DemoBrief.astro";
+
+const D = "../demos/hi-end-photography/";
+const P = `${D}assets/img/photos/`;
+const demos = [
+  { no: "01", key: "noir", name: "GALLERY NOIR", line: "Dark room. Prints on a black wall. Purple as a thin line." },
+  { no: "02", key: "editorial", name: "EDITORIAL", line: "A magazine. Big type, dark pages and light pages." },
+  { no: "03", key: "color-story", name: "COLOR STORY", line: "Bright and open. A runway of looks. Purple turned up." },
+].map((d) => ({ ...d, href: `${D}${d.key}/index.html` }));
+const arrow = `<svg class="arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+
+/* THE BRIEF (Jon 2026-12-03): the client's words, each answered by the demos. Source in DECISIONS.md. */
+const brief = {
+  title: "She told us who she is now. Every demo says it.",
+  items: [
+    { said: "My default is black and white.", built: "built Gallery Noir around it. Photos turn to color as they reach the middle of the screen." },
+    { said: "Headshots and creative projects. That's it.", built: "cut the site down to those two." },
+    { said: "I have a camera in hand and I'm working with you to create the vision.", built: "opened the Editorial demo with it." },
+  ],
+  accent: "var(--vs-purple)",
+  display: "var(--font-text)", /* Bodoni Moda was unreadable here (Jon 2026-12-03); Hanken Grotesk, same as the H1 */
+  weight: "500",
+  close: "Every Live Web Studios site starts this way. The client's words first, then three answers.",
+};
+---
+
+<DemoLanding
+  slug="hi-end-photography"
+  ogImage="images/og-demos-hi-end-photography.jpg"
+  ogImageAlt="Black camera with a large lens on a black stone plinth"
+  industry="Hi-end Photography"
+  title="Photographer Website Design Examples | Live Web Studios"
+  description="Three photographer website design demos for a high-end NYC fashion and portrait photographer. Same photos, same words, three very different rooms."
+  fonts="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Hanken+Grotesk:wght@400;500;600&display=swap"
+  stylesheets={[`${D}assets/css/base.css`, `${D}assets/css/landing.css`]}
+  bodyClass="landing"
+  demos={demos.map((d) => ({ name: d.name, description: d.line, href: d.href }))}
+>
+  <main class="page">
+    <header class="intro">
+      <DemoCrumbs industry="Hi-end Photography" />
+      <p class="label">HI-END PHOTOGRAPHY WEBSITE DEMOS</p>
+      <h1>Photographer website design in three <em>directions</em>.</h1>
+      <p class="intro-line">A demo for a high-end NYC photographer. Same photos and words in all three. Each photographer website design is a different room to walk into.</p>
+      <p class="intro-note"><strong>Best on a full screen for now.</strong> Phone tuning comes once you pick one.</p>
+    </header>
+
+    <DemoBrief {...brief} />
+
+    <ul class="cards">
+      <li class="card-item">
+        <a class="card" href={demos[0].href} target="_blank" rel="noopener">
+          <span class="art art-noir"><span class="art-print"><span class="ph"><img src={`${P}gold-fringe.jpg`} width="512" height="768" alt="" decoding="async" /></span></span></span>
+          <span class="card-body">
+            <span class="card-no">{demos[0].no}</span>
+            <h2 class="card-name">{demos[0].name}</h2>
+            <span class="card-line">{demos[0].line}</span>
+            <span class="card-open">OPEN <Fragment set:html={arrow} /><span class="visually-hidden"> (opens in a new tab)</span></span>
+          </span>
+        </a>
+      </li>
+      <li class="card-item">
+        <a class="card" href={demos[1].href} target="_blank" rel="noopener">
+          <span class="art art-editorial"><span class="art-letter" aria-hidden="true">C</span><span class="ph art-tall"><img src={`${P}runway-red.jpg`} width="1332" height="2048" alt="" loading="lazy" decoding="async" /></span></span>
+          <span class="card-body">
+            <span class="card-no">{demos[1].no}</span>
+            <h2 class="card-name">{demos[1].name}</h2>
+            <span class="card-line">{demos[1].line}</span>
+            <span class="card-open">OPEN <Fragment set:html={arrow} /><span class="visually-hidden"> (opens in a new tab)</span></span>
+          </span>
+        </a>
+      </li>
+      <li class="card-item">
+        <a class="card" href={demos[2].href} target="_blank" rel="noopener">
+          <span class="art art-color"><span class="ph art-look"><img src={`${P}afro-halo.jpg`} width="512" height="768" alt="" loading="lazy" decoding="async" /></span><span class="art-bar" aria-hidden="true"></span></span>
+          <span class="card-body">
+            <span class="card-no">{demos[2].no}</span>
+            <h2 class="card-name">{demos[2].name}</h2>
+            <span class="card-line">{demos[2].line}</span>
+            <span class="card-open">OPEN <Fragment set:html={arrow} /><span class="visually-hidden"> (opens in a new tab)</span></span>
+          </span>
+        </a>
+      </li>
+    </ul>
+
+    <section class="intro demo-cta" aria-labelledby="cta-title">
+      <p class="label">YOUR WORK, YOUR ROOM</p>
+      <h2 id="cta-title" class="demo-cta-h">Photographer website design that feels like your <em>work</em>.</h2>
+      <p class="intro-line">We should talk about this. Bring a few favorite frames.</p>
+      <a class="demo-cta-btn" href="../contact.html">LET'S TALK <Fragment set:html={arrow} /></a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Designed and built by <a href="../index.html">Live Web Studios</a>. More in the <a href="../work.html">portfolio</a>.</p>
+    <img class="lws-badge" src="../images/verifiedsecured.png" width="150" height="37" alt="Verified and secured by Live Web Studios" loading="lazy" decoding="async" />
+  </footer>
+</DemoLanding>
+
+<style is:global>
+  .intro .lws-crumbs { color: var(--muted-on-light); }
+  .intro .lws-crumbs ol { justify-content: center; }
+  .demo-cta { margin-top: var(--s-8, 96px); }
+  .demo-cta .label { margin-top: 0; }
+  .demo-cta-h { margin-top: var(--s-4, 16px); font-weight: 500; font-size: clamp(30px, 4vw, 52px); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; max-width: 20ch; }
+  .demo-cta-h em { font-family: var(--font-display); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--vs-purple); }
+  .demo-cta-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--s-6, 32px); padding: 14px 26px; border-radius: 999px; background: var(--vs-purple); color: #fff; font-weight: 600; font-size: 14px; letter-spacing: 0.14em; text-decoration: none; }
+  .demo-cta-btn:hover { background: var(--vs-purple-deep); }
+</style>
