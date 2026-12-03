@@ -1,0 +1,587 @@
+---
+/**
+ * /live-band-web-studios/band-art-and-carousel-cards: the band-side twin of
+ * /services/custom-styles-and-carousel-cards (Jon 2026-11-29: "i want this
+ * service repeated in live webstudios AND live band web studios... work it
+ * more to bands and musicians").
+ *
+ * Same style library (the five sets, 88 images, three Golden Gate motion
+ * clips, filenames generated the same way from style-media.json), same filter
+ * and lightbox behaviour. Copy is rewritten for bands, and the page sits in
+ * the Gold Rack layout like every other Live Band page. The LWS page is left
+ * as is for business clients; the two pages carry different copy so they are
+ * not duplicates.
+ *
+ * Filtering and the lightbox are progressive enhancement: with JS off every
+ * panel renders in sequence and every image is a plain link to itself.
+ */
+import LiveBandLayout from "../../layouts/LiveBandLayout.astro";
+import PhotoBg from "../../components/PhotoBg.astro";
+import PageHero from "../../components/lbws/PageHero.astro";
+import SectionHead from "../../components/lbws/SectionHead.astro";
+import Plate from "../../components/lbws/Plate.astro";
+import Nameplate from "../../components/lbws/Nameplate.astro";
+import OwnerPanel from "../../components/lbws/OwnerPanel.astro";
+import KnobRow from "../../components/lbws/KnobRow.astro";
+import CtaPlate from "../../components/lbws/CtaPlate.astro";
+import MEDIA from "../../data/style-media.json";
+import { relPrefix } from "../../lib/relPrefix";
+
+const rel = relPrefix(Astro.url.pathname);
+
+/* The five card types, in the library's order. The slug is the filename
+   stem; the line is what that card does for a band. */
+const CATS = [
+  { slug: "show", title: "Show Concept", line: "What the show is, in one image. The first card in the carousel. The one that stops the thumb." },
+  { slug: "credentials", title: "Band Credentials", line: "Who's on stage and where they've played. This is the card a talent buyer actually reads." },
+  { slug: "setlist", title: "Setlist / Name-Drops", line: "People buy tickets for the songs. Put the songs in the art." },
+  { slug: "audience", title: "Audience / Emotion", line: "How the room feels on a good night… for the people who haven't seen you yet." },
+  { slug: "fan", title: "Fan Engagement", line: "Tag a friend. Grab tickets. The card that asks for something." },
+];
+
+const styles = [
+  { key: "archie", label: "Archie", photos: 6, note: "Comic-book ink and halftone. Loud and fun, made for party bands." },
+  {
+    key: "golden-gate",
+    label: "Golden Gate",
+    photos: 8,
+    note: "Sun-washed West Coast ballroom posters. This set moves, too.",
+    motion: [
+      { file: "flowing-hair.mp4", alt: "Golden Gate style looping animation, flowing hair" },
+      { file: "ButterflyFINAL.mp4", alt: "Golden Gate style looping animation, butterfly" },
+      { file: "HeadphonesFINAL.mp4", alt: "Golden Gate style looping animation, headphones" },
+    ],
+  },
+  { key: "pop-art", label: "Pop-Art", photos: 8, note: "Screen-print color with the volume all the way up." },
+  { key: "mid-century-american", label: "Mid-Century American", photos: 8, note: "Clean retro type and muted color. Right at home on a jazz or swing bill." },
+  { key: "owsley", label: "Owsley", photos: 8, note: "Liquid-light psychedelia. Built for jam bands and the '60s catalog." },
+];
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const dim = (path: string): [number, number] =>
+  (MEDIA as Record<string, [number, number]>)[path] ?? [1194, 1600];
+const photoList = (s: typeof styles[number]) =>
+  Array.from({ length: s.photos }, (_, i) => {
+    const path = `images/styles/${s.key}/${s.key}-${pad(i + 1)}.jpg`;
+    const [w, h] = dim(path);
+    return { src: `${rel}${path}`, alt: `${s.label} style band photo ${i + 1}`, w, h };
+  });
+const cardList = (s: typeof styles[number], cat: typeof CATS[number]) =>
+  [1, 2].map((n) => {
+    const path = `images/styles/${s.key}/cards/${s.key}-card-${cat.slug}-${n}.jpg`;
+    const [w, h] = dim(path);
+    return { src: `${rel}${path}`, alt: `${s.label} style, ${cat.title} card`, w, h };
+  });
+
+const TITLE = "Band Art & Carousel Cards | Live Band Web Studios";
+const DESC =
+  "Custom art for bands and musicians in five hand-built styles. Show cards, credentials, setlists and fan posts with your band name painted in.";
+const URL = "https://livewebstudios.com/live-band-web-studios/band-art-and-carousel-cards";
+
+const pageSchema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: TITLE,
+    description: DESC,
+    url: URL,
+    isPartOf: { "@type": "WebSite", name: "Live Web Studios", url: "https://livewebstudios.com" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Band Art & Carousel Cards",
+    serviceType: "Graphic design for bands and musicians",
+    description: DESC,
+    url: URL,
+    areaServed: "US",
+    audience: { "@type": "Audience", audienceType: "Bands and musicians" },
+    provider: {
+      "@type": "LocalBusiness",
+      name: "Live Band Web Studios, a studio of Live Web Studios",
+      url: "https://livewebstudios.com/live-band-web-studios",
+      telephone: "732-801-9611",
+      email: "jonwolf@livewebstudios.com",
+    },
+  },
+];
+---
+
+<LiveBandLayout
+  title={TITLE}
+  description={DESC}
+  canonical={URL}
+  ogImage="images/og-live-band.jpg"
+  preloadHero="lbws_bluestage.jpg"
+  jsonld={pageSchema}
+>
+  <PageHero
+    eyebrow="A SERVICE OF LIVE BAND WEB STUDIOS"
+    sub="Five hand-built looks for your band. Your photos turned into art, then carousel cards with the band name, the dates and the songs painted right in. Made for the feed and your website. The poster on the venue door, too."
+  >
+    <PhotoBg slot="media" src="lbws_bluestage.jpg" scrim="hero" alt="An empty concert stage under teal spotlights and haze: a grand piano, a drum kit on a riser, three electric guitars on stands, and a wall of amplifiers and road cases." />
+    Band Art &amp; <span class="lb-gold">Carousel Cards</span>
+    <a slot="after" class="lb-btn lb-btn--primary" href="#gallery" data-hero-in>See the Styles</a>
+  </PageHero>
+
+  <!-- WHY -->
+  <section class="lb-section lb-section--tight" aria-labelledby="why-h">
+    <div class="lb-container">
+      <SectionHead nameplate="WHY IT MATTERS" id="why-h">
+        Your Gig Posts Look Like <span class="lb-gold">Everyone Else's.</span>
+        <p class="lb-lead" slot="lede" data-reveal>Phone photo. Free template. The same font every cover band in the county is using. Promoters scroll right past it, and so do fans. One real style across every post makes the band look like a headliner before anyone reads a word.</p>
+      </SectionHead>
+    </div>
+  </section>
+
+  <!-- THE FIVE CARDS -->
+  <section class="lb-section lb-section--tight" aria-labelledby="cards-h">
+    <div class="lb-container">
+      <SectionHead nameplate="WHAT WE BUILD" id="cards-h">
+        Five Cards Every Band <span class="lb-gold">Needs</span>
+        <p class="lb-lead" slot="lede" data-reveal>Every set comes as a matched run. Swipe through them in order and they tell the story of the show.</p>
+      </SectionHead>
+      <ol role="list" class="lb-cardtypes">
+        {CATS.map((c, i) => (
+          <li data-reveal style={`--ri:${i}`}>
+            <Plate variant="raised" class="lb-cardtype">
+              <Nameplate>{pad(i + 1)}</Nameplate>
+              <h3>{c.title}</h3>
+              <p>{c.line}</p>
+            </Plate>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="lb-section" id="gallery" aria-labelledby="gallery-h">
+    <div class="lb-container">
+      <SectionHead nameplate="PICK A STYLE" id="gallery-h">
+        Pick a Style. We Build the <span class="lb-gold">Cards Around It.</span>
+        <p class="lb-lead" slot="lede" data-reveal>Every set is a real, hand-tuned look, not a filter. Pick one to see the band photos it started from, then the cards with the copy painted into the art. Everything here comes from our build for <a class="lb-biy" href="https://britishinvasionyears.com" target="_blank" rel="noopener">The British Invasion Years</a>. Tap any image to see it full size.</p>
+      </SectionHead>
+
+      <!-- FILTER -->
+      <div class="lb-styletabs" role="tablist" aria-label="Style collections" data-style-tabs>
+        {styles.map((s, i) => (
+          <button
+            type="button"
+            class:list={["lb-styletab", i === 0 && "is-active"]}
+            role="tab"
+            id={`tab-${s.key}`}
+            aria-controls={`panel-${s.key}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            data-style={s.key}
+          >{s.label}</button>
+        ))}
+      </div>
+
+      {styles.map((s, i) => (
+        <div
+          class:list={["lb-stylepanel", i === 0 && "is-active"]}
+          id={`panel-${s.key}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${s.key}`}
+          data-panel={s.key}
+        >
+          <p class="lb-stylenote">{s.note}</p>
+
+          <h3 class="lb-panelsec"><span class="lb-panelsec__num">01</span> Band Photos <span class="lb-panelsec__hint">{s.photos} originals · tap to enlarge</span></h3>
+          <div class="lb-shots lb-shots--photos">
+            {photoList(s).map((p) => (
+              <a class="lb-shot" href={p.src} data-lb>
+                <img src={p.src} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" />
+              </a>
+            ))}
+          </div>
+
+          <h3 class="lb-panelsec"><span class="lb-panelsec__num">02</span> Carousel Cards <span class="lb-panelsec__hint">copy painted into the art</span></h3>
+          {CATS.map((cat) => (
+            <div class="lb-cardcat">
+              <h4 class="lb-cardcat__title">{cat.title}</h4>
+              <div class="lb-shots lb-shots--cards">
+                {cardList(s, cat).map((c) => (
+                  <a class="lb-shot" href={c.src} data-lb>
+                    <img src={c.src} alt={c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {s.motion && (
+            <>
+              <h3 class="lb-panelsec"><span class="lb-panelsec__num">03</span> Motion <span class="lb-panelsec__hint">looping art for reels and stories</span></h3>
+              <div class="lb-shots lb-shots--motion">
+                {s.motion.map((v) => (
+                  <video
+                    class="lb-motion"
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    controls
+                    aria-label={v.alt}
+                    data-motion-src={`${rel}video/services-videos/${v.file}`}
+                  ></video>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="lb-section lb-section--tight" aria-labelledby="how-h">
+    <div class="lb-container">
+      <OwnerPanel>
+        <Nameplate>HOW IT WORKS</Nameplate>
+        <h2 id="how-h">Your band. <span class="lb-gold">Your set.</span></h2>
+        <p>Send Jon the photos you've got and tell him the vibe. He mocks up a few cards in the style that fits. Mix two of these, or bring a moodboard and we'll build a look nobody else on the bill has. Priced on a short call, like everything else here.</p>
+        <div class="lb-owner__btns">
+          <a class="lb-btn lb-btn--primary" href="../contact.html">Let's talk.</a>
+          <a class="lb-btn lb-btn--ghost" href="tel:7328019611">732.801.9611</a>
+        </div>
+        <Fragment slot="rows">
+          <KnobRow>Five styles, or one built for you</KnobRow>
+          <KnobRow>Band name, dates and songs in the art</KnobRow>
+          <KnobRow>Matched to your band site</KnobRow>
+          <KnobRow>Jon's direct phone number</KnobRow>
+        </Fragment>
+      </OwnerPanel>
+    </div>
+  </section>
+
+  <CtaPlate
+    title="Ready for Art That Looks Like a Headliner?"
+    gold="a Headliner?"
+    line="Tell Jon the vibe. He'll mock up the first cards."
+  />
+
+  <!-- LIGHTBOX -->
+  <div class="lb-box" id="lb" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Full-size image">
+    <button type="button" class="lb-box__close" data-lb-close aria-label="Close">&times;</button>
+    <button type="button" class="lb-box__prev" data-lb-prev aria-label="Previous image">&#8249;</button>
+    <img class="lb-box__img" id="lb-img" alt="" />
+    <button type="button" class="lb-box__next" data-lb-next aria-label="Next image">&#8250;</button>
+  </div>
+</LiveBandLayout>
+
+<script is:inline>
+  // Style filter + lightbox, same behaviour as the Live Web Studios page.
+  // Enhancement only: with JS off every panel is visible and every thumbnail
+  // is a plain link to the full-size file.
+  (function () {
+    var tabsWrap = document.querySelector("[data-style-tabs]");
+    if (!tabsWrap) return;
+    var tabs = [].slice.call(tabsWrap.querySelectorAll(".lb-styletab"));
+    var panels = [].slice.call(document.querySelectorAll("[data-panel]"));
+    document.documentElement.classList.add("has-style-filter");
+
+    function playMotion(panel) {
+      [].forEach.call(panel.querySelectorAll("video[data-motion-src]"), function (v) {
+        if (!v.getAttribute("src")) {
+          v.preload = "metadata";
+          v.setAttribute("src", v.dataset.motionSrc);
+          v.load();
+        }
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      });
+    }
+    function show(key) {
+      tabs.forEach(function (t) {
+        var on = t.dataset.style === key;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      panels.forEach(function (p) {
+        var on = p.dataset.panel === key;
+        p.classList.toggle("is-active", on);
+        if (on) {
+          playMotion(p);
+        } else {
+          [].forEach.call(p.querySelectorAll("video"), function (v) { v.pause(); });
+        }
+      });
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { show(t.dataset.style); });
+      t.addEventListener("keydown", function (e) {
+        var i = tabs.indexOf(t);
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          var n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+          n.focus();
+          show(n.dataset.style);
+        }
+      });
+    });
+    show(tabs[0].dataset.style);
+
+    // ---- Lightbox ----
+    var lb = document.getElementById("lb");
+    // <main class="lbws-gold"> is its own stacking context, so the box would
+    // sit under the sticky nav. Lift it to <body> so its z-index wins.
+    document.body.appendChild(lb);
+    var lbImg = document.getElementById("lb-img");
+    var shots = [];
+    var idx = 0;
+
+    function currentShots() {
+      var panel = document.querySelector("[data-panel].is-active") || document;
+      return [].slice.call(panel.querySelectorAll("[data-lb]"));
+    }
+    function open(i) {
+      shots = currentShots();
+      idx = i;
+      render();
+      lb.hidden = false;
+      lb.classList.add("is-open");
+      lb.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function close() {
+      lb.hidden = true;
+      lb.classList.remove("is-open");
+      lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    function render() {
+      var a = shots[idx];
+      if (!a) return;
+      lbImg.src = a.getAttribute("href");
+      lbImg.alt = a.querySelector("img") ? a.querySelector("img").alt : "";
+    }
+    function step(d) {
+      if (!shots.length) return;
+      idx = (idx + d + shots.length) % shots.length;
+      render();
+    }
+
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("[data-lb]") : null;
+      if (a) {
+        e.preventDefault();
+        open(currentShots().indexOf(a));
+        return;
+      }
+      if (e.target.closest && e.target.closest("[data-lb-close]")) return close();
+      if (e.target.closest && e.target.closest("[data-lb-prev]")) return step(-1);
+      if (e.target.closest && e.target.closest("[data-lb-next]")) return step(1);
+      if (!lb.hidden && e.target === lb) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (lb.hidden) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+  })();
+</script>
+
+<style>
+  .lb-section--tight { padding-block: calc(var(--lb-section-y) * 0.5); }
+  .lb-owner__btns { display: flex; flex-wrap: wrap; gap: var(--lb-s-3); }
+
+  /* The band name links out to the band's own site. */
+  .lb-biy {
+    color: var(--lb-cream);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+  .lb-biy:hover, .lb-biy:focus-visible { color: var(--lb-brass-bright); text-decoration-thickness: 2px; }
+
+  /* ---- The five card types ---- */
+  .lb-cardtypes {
+    display: grid;
+    gap: var(--lb-s-5);
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 700px) { .lb-cardtypes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .lb-cardtypes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .lb-cardtypes > li { display: flex; }
+  .lb-cardtypes :global(.lb-cardtype) {
+    display: grid;
+    gap: var(--lb-s-3);
+    align-content: start;
+    width: 100%;
+    padding: var(--lb-s-6);
+  }
+  .lb-cardtypes :global(.lb-cardtype) h3 { font-size: 1.25rem; }
+  .lb-cardtypes :global(.lb-cardtype) p { color: var(--lb-parchment); margin: 0; }
+
+  /* ---- Filter chips, brass ---- */
+  .lb-styletabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin: var(--lb-s-8) 0 var(--lb-s-10);
+  }
+  .lb-styletab {
+    font-family: var(--lb-font-mono);
+    font-size: var(--lb-fs-mono-sm);
+    letter-spacing: var(--lb-tracking-mono);
+    text-transform: uppercase;
+    color: var(--lb-parchment);
+    background: var(--lb-metal-1);
+    border: 1px solid var(--lb-hairline);
+    border-radius: var(--lb-r-2);
+    padding: 0.65rem 1.1rem;
+    cursor: pointer;
+    transition: color var(--lb-t-base) var(--lb-ease), border-color var(--lb-t-base) var(--lb-ease), background var(--lb-t-base) var(--lb-ease);
+  }
+  .lb-styletab:hover { color: var(--lb-cream); border-color: var(--lb-brass); }
+  .lb-styletab.is-active {
+    color: var(--lb-ink);
+    background: var(--lb-brass-face);
+    border-color: var(--lb-brass-bright);
+  }
+
+  /* No-JS: every panel is visible and stacked. The script adds
+     .has-style-filter to <html>, which is what turns filtering on. */
+  .lb-stylepanel + .lb-stylepanel { margin-top: var(--lb-s-12); }
+  :global(html.has-style-filter) .lb-stylepanel { display: none; }
+  :global(html.has-style-filter) .lb-stylepanel.is-active { display: block; margin-top: 0; }
+
+  .lb-stylenote {
+    font-family: var(--lb-font-mono);
+    font-size: var(--lb-fs-mono);
+    letter-spacing: 0.06em;
+    color: var(--lb-brass-bright);
+    text-align: center;
+    margin: 0 0 var(--lb-s-6);
+  }
+
+  .lb-panelsec {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 1.15rem;
+    margin: var(--lb-s-10) 0 var(--lb-s-4);
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--lb-hairline-soft);
+  }
+  .lb-panelsec__num { font-family: var(--lb-font-mono); font-size: var(--lb-fs-mono-sm); color: var(--lb-brass); }
+  .lb-panelsec__hint {
+    font-family: var(--lb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--lb-steel);
+    margin-left: auto;
+  }
+
+  .lb-cardcat { margin-top: var(--lb-s-6); }
+  .lb-cardcat__title {
+    font-family: var(--lb-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: var(--lb-tracking-mono);
+    text-transform: uppercase;
+    color: var(--lb-parchment);
+    margin: 0 0 0.7rem;
+  }
+
+  /* ---- Grids ---- */
+  .lb-shots {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+  .lb-shots--cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .lb-shots--motion { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+  /* The source files are five different shapes, so the tile sets the ratio
+     and the image covers it. */
+  .lb-shot {
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: var(--lb-r-panel);
+    overflow: hidden;
+    border: 1px solid var(--lb-hairline);
+    background: var(--lb-metal-1);
+    box-shadow: var(--lb-shadow-panel);
+    cursor: zoom-in;
+    transition: transform var(--lb-t-hover) var(--lb-ease), border-color var(--lb-t-hover) var(--lb-ease), box-shadow var(--lb-t-hover) var(--lb-ease);
+  }
+  .lb-shot img, .lb-motion {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lb-shot:hover, .lb-shot:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--lb-brass);
+    box-shadow: var(--lb-shadow-panel-hover);
+  }
+  .lb-motion {
+    aspect-ratio: 3 / 4;
+    border-radius: var(--lb-r-panel);
+    border: 1px solid var(--lb-hairline);
+    background: var(--lb-metal-1);
+  }
+
+  /* ---- Lightbox ----
+     Closed by default and opened by .is-open; .lb-box's own display rule
+     would outrank the UA's [hidden] otherwise. */
+  /* The script moves the box out to <body>; these scoped rules still match
+     because Astro's scope attribute travels with the element. */
+  .lb-box {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: rgba(8, 6, 4, 0.93);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .lb-box.is-open { display: grid; }
+  .lb-box__img {
+    grid-column: 2;
+    max-width: 100%;
+    max-height: 88vh;
+    margin: 0 auto;
+    display: block;
+    border-radius: var(--lb-r-panel);
+  }
+  .lb-box__close, .lb-box__prev, .lb-box__next {
+    background: var(--lb-metal-2);
+    border: 1px solid var(--lb-hairline);
+    color: var(--lb-cream);
+    border-radius: 999px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--lb-t-base) var(--lb-ease), border-color var(--lb-t-base) var(--lb-ease);
+  }
+  .lb-box__close:hover, .lb-box__prev:hover, .lb-box__next:hover {
+    background: var(--lb-metal-3);
+    border-color: var(--lb-brass);
+  }
+  .lb-box__close { position: absolute; top: 1rem; right: 1rem; }
+  .lb-box__prev { grid-column: 1; }
+  .lb-box__next { grid-column: 3; }
+
+  @media (max-width: 700px) {
+    .lb-shots { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .lb-shots--cards, .lb-shots--motion { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    .lb-panelsec__hint { margin-left: 0; width: 100%; }
+  }
+</style>
