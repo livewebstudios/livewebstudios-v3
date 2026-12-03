@@ -66,7 +66,9 @@ const brief = {
       <div class="ch-grid">
         {demos.map((d) => (
           <article class="ch-card">
-            <img class="ch-card__shot" src={d.shot} alt={`Preview of chimney service website demo ${d.num}, ${d.name}`} width="1200" height="675" loading={d.num === 1 ? undefined : "lazy"} />
+            <a class="ch-card__link" href={d.home} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+              <img class="ch-card__shot" src={d.shot} alt="" width="1200" height="675" loading={d.num === 1 ? undefined : "lazy"} />
+            </a>
             <span class="ch-card__n">{d.num}</span>
             <h2>{d.name}</h2>
             <p>{d.line}</p>
@@ -89,6 +91,10 @@ const brief = {
 
 <style is:global>
   .ch-head .lws-crumbs { color: var(--ink); }
+  /* The preview shot opens the demo's Home page, same as the HOME button (Jon 2026-12-03). */
+  .ch-card__link { display: block; }
+  .ch-card__link .ch-card__shot { display: block; transition: opacity 0.2s ease; }
+  .ch-card__link:hover .ch-card__shot { opacity: 0.85; }
   .ch-note { color: var(--ink); }
   .ch-note strong { font-weight: 700; color: var(--brick); }
   .ch-cta { margin-top: 72px; padding-top: 28px; border-top: 3px solid var(--ink); max-width: 760px; }
