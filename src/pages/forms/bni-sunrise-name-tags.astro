@@ -31,6 +31,7 @@ import Base from "../../layouts/Base.astro";
 import Nav from "../../components/Nav.astro";
 import Footer from "../../components/Footer.astro";
 import Glass from "../../components/Glass.astro";
+import PhotoBg from "../../components/PhotoBg.astro";
 import members from "../../data/bni-sunrise-name-tags.json";
 
 // Apps Script web app /exec URL for the name tags sheet. Empty = sheet sync off.
@@ -42,11 +43,14 @@ const SHEET_URL = "https://script.google.com/macros/s/AKfycbxvWgKOWF9J0rRLfASX3y
   description="BNI Sunrise members confirm the name, company and category for their new printed name tag."
   canonical="https://livewebstudios.com/forms/bni-sunrise-name-tags"
   noindex={true}
+  preloadHero="bg/bni-sunrise-diner.jpg"
 >
   <Nav />
 
   <main>
-    <section class="page-head page-head--glass">
+    <section class="page-head page-head--glass has-videobg">
+      <!-- Diner breakfast, name tags, no faces (Higgsfield, Jon 2026-12-03). -->
+      <PhotoBg src="bg/bni-sunrise-diner.jpg" scrim="studio" position="66% 50%" drift />
       <div class="wrap">
         <span class="eyebrow is-center mb-lg">BNI SUNRISE CHAPTER</span>
         <h1 class="page-h1">New name tags. <em>Check yours.</em></h1>
