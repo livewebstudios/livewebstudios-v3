@@ -20,6 +20,7 @@ import OwnerPanel from "../../components/lbws/OwnerPanel.astro";
 import KnobRow from "../../components/lbws/KnobRow.astro";
 import SeoRack from "../../components/lbws/SeoRack.astro";
 import CtaPlate from "../../components/lbws/CtaPlate.astro";
+import SectionHead from "../../components/lbws/SectionHead.astro";
 import { REBUILDS } from "../../lib/aiStudio";
 import { relPrefix } from "../../lib/relPrefix";
 
@@ -60,6 +61,42 @@ const work = [
   },
 ];
 
+/* Demo builds (2026-12-04): four band sites built by Live Band Web Studios to
+   show what a band site can do. They are not client sites, so they sit in
+   their own block under the three real ones, and The Day Job's "Three band
+   sites" still counts only the real three. The sites themselves are static
+   copies in public/demos/bands/<slug>/ (noindex, out of the sitemap), built
+   from the band-demos repo at b947955. Card order is Jon's. */
+const demos = [
+  {
+    name: "CHANNEL 1981",
+    genre: "'80s Tribute · Baltimore, MD",
+    desc: "Late-night cable, turned into a band site. A neon grid rolls under the band in the hero, and as you scroll a channel readout in the corner flips with a burst of static every time a new section takes over. BOOK THE BAND rides along in the top bar the whole way down.",
+    slug: "channel-1981",
+    alt: "Channel 1981 home page: five players in '80s stage clothes, one holding a red keytar, in front of a neon grid and a giant outlined word LIVE.",
+  },
+  {
+    name: "LOW TIDE KALEIDOSCOPE",
+    genre: "Psychedelic Rock · San Diego, CA",
+    desc: "Four in the afternoon in July. A liquid light show pours through the hero. Scroll, and the live photos break into kaleidoscopes while a sun sinks down the page and sets in the footer. The first button you see is BOOK AN AFTERNOON.",
+    slug: "low-tide-kaleidoscope",
+    alt: "Low Tide Kaleidoscope home page: a plum headline card over a swirling liquid light show in orange, teal and violet, with a yellow sun rising behind the floating cream nav.",
+  },
+  {
+    name: "PEACH STATE REVIVAL",
+    genre: "Southern Rock · Tampa, FL",
+    desc: "A gig poster you can scroll. Two guitar lines, one peach and one bone, draw themselves down the page and cross at every heading, and the photos print in peach duotone before they warm up to full color. The EPK carries the stage plot and input list a buyer actually asks for.",
+    slug: "peach-state-revival",
+    alt: "Peach State Revival home page: six players printed in peach duotone on torn poster paper, with TWIN GUITARS. LONG JAMS. in black slab type and the menu stacked down the right side.",
+  },
+  {
+    name: "CEDAR & PORCHLIGHT",
+    genre: "Acoustic Americana · Tulsa, OK",
+    desc: "Starts in daylight and ends at night. The page darkens as you scroll until the porch light in the header comes on, and from there a pool of warm light follows your cursor through the dark sections. They play only their own songs, so the booking button reads BRING US TO YOUR ROOM.",
+    slug: "cedar-and-porchlight",
+    alt: "Cedar & Porchlight home page: four players with fiddle, guitar and upright bass on a wooden porch at dusk under a lit porch lamp, beside the headline Songs that started on a porch in Tulsa.",
+  },
+];
 
 /* The Day Job thumbnails: the first four client rebuilds from the Work page
    that are not already shown above (and not this site itself). */
@@ -96,6 +133,29 @@ const dayJob = REBUILDS.filter((r) => r.href && !onThisPage.includes(r.name)).sl
             </div>
           </article>
         ))}
+      </div>
+
+      <div class="lb-demos">
+        <SectionHead nameplate="DEMO BUILDS" id="demos-h">
+          Four bands, four builds.
+          <p slot="lede">Four bands, four looks, built to show what a band site can do. Open one and click around: every page works.</p>
+        </SectionHead>
+        <div class="lb-work">
+          {demos.map((d) => (
+            <article class="lb-work__item" data-reveal>
+              <a class="lb-work__shot" href={`../demos/bands/${d.slug}/index.html`} target="_blank" rel="noopener" aria-label={`Open the ${d.name} demo`}>
+                <PictureFrame src={`${rel}images/portfolio/band-${d.slug}.jpg`} alt={d.alt} width={1280} height={720} ratio="16x9" parallax />
+                <Nameplate class="lb-work__tag">DEMO BUILD</Nameplate>
+              </a>
+              <div class="lb-work__body">
+                <span class="lb-eyebrow lb-mono lb-mono--sm"><Led />{d.genre}</span>
+                <h3 class="lb-work__name">{d.name}</h3>
+                <p class="lb-muted">{d.desc}</p>
+                <a class="lb-textlink" href={`../demos/bands/${d.slug}/index.html`} target="_blank" rel="noopener">OPEN THE DEMO <Arrow /></a>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
 
       <div class="lb-work__note" data-reveal>
@@ -139,6 +199,7 @@ const dayJob = REBUILDS.filter((r) => r.href && !onThisPage.includes(r.name)).sl
 
 <style>
   .lb-work__name { font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem); }
+  .lb-demos { margin-top: var(--lb-s-16); }
   .lb-work__note { display: grid; justify-items: center; gap: var(--lb-s-6); margin-top: var(--lb-s-16); text-align: center; }
   .lb-section--tight { padding-block: calc(var(--lb-section-y) * 0.5); }
   .lb-owner__btn { justify-self: start; }

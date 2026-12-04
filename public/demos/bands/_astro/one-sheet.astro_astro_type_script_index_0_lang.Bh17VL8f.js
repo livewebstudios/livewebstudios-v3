@@ -1,0 +1,1 @@
+var e=()=>window.print();document.querySelector(`[data-cp-print]`)?.addEventListener(`click`,e),window.addEventListener(`load`,()=>window.setTimeout(e,700),{once:!0});
