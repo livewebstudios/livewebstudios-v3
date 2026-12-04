@@ -125,7 +125,8 @@ const pageSchema = [
   </PageHero>
 
   <!-- WHY -->
-  <section class="lb-section lb-section--tight" aria-labelledby="why-h">
+  <section class="lb-section lb-section--tight has-videobg lb-photoband lb-photoband--why" aria-labelledby="why-h">
+    <PhotoBg src="lbws_gig-wall.jpg" scrim="studio" position="70% 50%" lazy alt="A brick club wall at night papered with faded, identical gig flyers, and one hand-painted teal and gold poster of a guitarist glowing under a lamp." />
     <div class="lb-container">
       <SectionHead nameplate="WHY IT MATTERS" id="why-h">
         Your Gig Posts Look Like <span class="lb-gold">Everyone Else's.</span>
@@ -135,7 +136,8 @@ const pageSchema = [
   </section>
 
   <!-- THE FIVE CARDS -->
-  <section class="lb-section lb-section--tight" aria-labelledby="cards-h">
+  <section class="lb-section lb-section--tight has-videobg lb-photoband lb-photoband--cards" aria-labelledby="cards-h">
+    <PhotoBg src="lbws_five-cards-roadcase.jpg" scrim="studio" position="100% 0%" lazy />
     <div class="lb-container">
       <SectionHead nameplate="WHAT WE BUILD" id="cards-h">
         Five Cards Every Band <span class="lb-gold">Needs</span>
@@ -164,7 +166,8 @@ const pageSchema = [
       </SectionHead>
 
       <!-- FILTER -->
-      <div class="lb-styletabs" role="tablist" aria-label="Style collections" data-style-tabs>
+      <p class="lb-stylechoose" id="choose-style" data-reveal>Choose a Style</p>
+      <div class="lb-styletabs" role="tablist" aria-labelledby="choose-style" data-style-tabs>
         {styles.map((s, i) => (
           <button
             type="button"
@@ -386,6 +389,23 @@ const pageSchema = [
 
 <style>
   .lb-section--tight { padding-block: calc(var(--lb-section-y) * 0.5); }
+  /* Photo bands (Jon 2026-12-04): a still behind a section below the hero.
+     PhotoBg sits at z 0; the container rides above it. The why band gets
+     enough height for the gig-wall photo to read, copy centred vertically. */
+  .lb-photoband > .lb-container { position: relative; z-index: 1; }
+  .lb-photoband--why { min-height: clamp(26rem, 42vw, 38rem); display: grid; align-items: center; }
+  .lb-photoband--why .lb-section-head { margin-bottom: 0; }
+  /* Five-cards band: the painted cards in the photo start a third of the way
+     in, under the lede, so the left half is held darker than the studio
+     scrim does on its own. The plates cover the dark lower half. */
+  .lb-photoband.lb-photoband--cards :global(.videobg__scrim) {
+    background:
+      linear-gradient(90deg, rgb(5 7 11 / .9) 0%, rgb(5 7 11 / .78) 38%, rgb(5 7 11 / .25) 62%, rgb(5 7 11 / .1) 100%),
+      linear-gradient(0deg, rgb(5 7 11 / .9) 0%, rgb(5 7 11 / 0) 45%);
+  }
+  @media (max-width: 900px) {
+    .lb-photoband.lb-photoband--cards :global(.videobg__scrim) { background: rgb(5 7 11 / .78); }
+  }
   .lb-owner__btns { display: flex; flex-wrap: wrap; gap: var(--lb-s-3); }
 
   /* The band name links out to the band's own site. */
@@ -425,7 +445,17 @@ const pageSchema = [
     flex-wrap: wrap;
     gap: 0.6rem;
     justify-content: center;
-    margin: var(--lb-s-8) 0 var(--lb-s-10);
+    margin: 0 0 var(--lb-s-10);
+  }
+  /* Label over the chips (Jon 2026-12-04). */
+  .lb-stylechoose {
+    font-family: var(--lb-font-mono);
+    font-size: var(--lb-fs-mono);
+    letter-spacing: var(--lb-tracking-mono);
+    text-transform: uppercase;
+    color: var(--lb-brass-bright);
+    text-align: center;
+    margin: var(--lb-s-8) 0 var(--lb-s-4);
   }
   .lb-styletab {
     font-family: var(--lb-font-mono);
