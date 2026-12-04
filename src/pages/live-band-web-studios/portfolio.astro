@@ -20,7 +20,6 @@ import OwnerPanel from "../../components/lbws/OwnerPanel.astro";
 import KnobRow from "../../components/lbws/KnobRow.astro";
 import SeoRack from "../../components/lbws/SeoRack.astro";
 import CtaPlate from "../../components/lbws/CtaPlate.astro";
-import SectionHead from "../../components/lbws/SectionHead.astro";
 import { REBUILDS } from "../../lib/aiStudio";
 import { relPrefix } from "../../lib/relPrefix";
 
@@ -62,9 +61,9 @@ const work = [
 ];
 
 /* Demo builds (2026-12-04): four band sites built by Live Band Web Studios to
-   show what a band site can do. They are not client sites, so they sit in
-   their own block under the three real ones, and The Day Job's "Three band
-   sites" still counts only the real three. The sites themselves are static
+   show what a band site can do. They are not client sites: each card carries
+   a DEMO BUILD tag, and The Day Job's "Three band sites" still counts only the
+   real three. The sites themselves are static
    copies in public/demos/bands/<slug>/ (noindex, out of the sitemap), built
    from the band-demos repo at b947955. Card order is Jon's. */
 const demos = [
@@ -98,6 +97,24 @@ const demos = [
   },
 ];
 
+/* One grid, three across on large screens: the three client sites first,
+   then the four demo builds (Jon 2026-12-04: no separate DEMO BUILDS section).
+   Each demo keeps a DEMO BUILD tag on its thumbnail, so nothing passes a demo
+   off as a client. Client links leave the site (noreferrer); demo links are
+   internal (noopener only). */
+const cards = [
+  ...work.map((w) => ({ ...w, img: `${rel}${w.img}`, alt: `${w.name} website`, rel: "noopener noreferrer" })),
+  ...demos.map((d) => ({
+    ...d,
+    cat: "DEMO BUILD",
+    href: `../demos/bands/${d.slug}/index.html`,
+    img: `${rel}images/portfolio/band-${d.slug}.jpg`,
+    w: 1280,
+    h: 720,
+    rel: "noopener",
+  })),
+];
+
 /* The Day Job thumbnails: the first four client rebuilds from the Work page
    that are not already shown above (and not this site itself). */
 const onThisPage = ["The British Invasion Years", "Jon Wolf Studios"];
@@ -118,44 +135,21 @@ const dayJob = REBUILDS.filter((r) => r.href && !onThisPage.includes(r.name)).sl
 
   <section class="lb-section" aria-label="Band and musician sites">
     <div class="lb-container">
-      <div class="lb-work">
-        {work.map((w) => (
-          <article class="lb-work__item" data-reveal>
-            <a class="lb-work__shot" href={w.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${w.name}`}>
-              <PictureFrame src={`${rel}${w.img}`} alt={`${w.name} website`} width={w.w} height={w.h} ratio="16x9" parallax />
-              <Nameplate class="lb-work__tag">{w.cat}</Nameplate>
+      <div class="lb-grid">
+        {cards.map((c) => (
+          <article class="lb-work__item lb-card" data-reveal>
+            <a class="lb-work__shot" href={c.href} target="_blank" rel={c.rel} aria-label={`Visit ${c.name}`}>
+              <PictureFrame src={c.img} alt={c.alt} width={c.w} height={c.h} ratio="16x9" parallax />
+              <Nameplate class="lb-work__tag">{c.cat}</Nameplate>
             </a>
             <div class="lb-work__body">
-              <span class="lb-eyebrow lb-mono lb-mono--sm"><Led />{w.genre}</span>
-              <h2 class="lb-work__name">{w.name}</h2>
-              <p class="lb-muted">{w.desc}</p>
-              <a class="lb-textlink" href={w.href} target="_blank" rel="noopener noreferrer">VIEW SITE <Arrow /></a>
+              <span class="lb-eyebrow lb-mono lb-mono--sm"><Led />{c.genre}</span>
+              <h2 class="lb-work__name">{c.name}</h2>
+              <p class="lb-muted">{c.desc}</p>
+              <a class="lb-textlink" href={c.href} target="_blank" rel={c.rel}>VIEW SITE <Arrow /></a>
             </div>
           </article>
         ))}
-      </div>
-
-      <div class="lb-demos">
-        <SectionHead nameplate="DEMO BUILDS" id="demos-h">
-          Four bands, four builds.
-          <p slot="lede">Four bands, four looks, built to show what a band site can do. Open one and click around: every page works.</p>
-        </SectionHead>
-        <div class="lb-demos__grid">
-          {demos.map((d) => (
-            <article class="lb-work__item lb-demo" data-reveal>
-              <a class="lb-work__shot" href={`../demos/bands/${d.slug}/index.html`} target="_blank" rel="noopener" aria-label={`Open the ${d.name} demo`}>
-                <PictureFrame src={`${rel}images/portfolio/band-${d.slug}.jpg`} alt={d.alt} width={1280} height={720} ratio="16x9" parallax />
-                <Nameplate class="lb-work__tag">DEMO BUILD</Nameplate>
-              </a>
-              <div class="lb-work__body">
-                <span class="lb-eyebrow lb-mono lb-mono--sm"><Led />{d.genre}</span>
-                <h3 class="lb-work__name">{d.name}</h3>
-                <p class="lb-muted">{d.desc}</p>
-                <a class="lb-textlink" href={`../demos/bands/${d.slug}/index.html`} target="_blank" rel="noopener">OPEN THE DEMO <Arrow /></a>
-              </div>
-            </article>
-          ))}
-        </div>
       </div>
 
       <div class="lb-work__note" data-reveal>
@@ -198,24 +192,24 @@ const dayJob = REBUILDS.filter((r) => r.href && !onThisPage.includes(r.name)).sl
 </LiveBandLayout>
 
 <style>
-  .lb-work__name { font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem); }
-  .lb-demos { margin-top: var(--lb-s-16); }
-  /* Demo cards: one column on phones, two from 700px, three from 1100px.
-     Each card stacks shot over copy (no alternating sides like the client
-     rows). Four cards in three columns leave one over: it sits in the middle
-     column so the second row stays centred under the first. */
-  .lb-demos__grid { display: grid; gap: var(--lb-s-12) var(--lb-s-8); grid-template-columns: 1fr; }
-  @media (min-width: 700px) { .lb-demos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) {
-    .lb-demos__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .lb-demos__grid > .lb-demo:nth-child(3n + 1):last-child { grid-column: 2; }
+  /* Portfolio grid: one column on phones, two from 700px, three from 1100px.
+     Each card stacks shot over copy. With seven cards the last one sits alone
+     in the middle column, centred under the row above. */
+  .lb-grid { display: grid; gap: var(--lb-s-12) var(--lb-s-8); grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .lb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .lb-grid > .lb-card:nth-child(odd):last-child { grid-column: 1 / -1; justify-self: center; width: calc((100% - var(--lb-s-8)) / 2); }
   }
-  .lb-demos__grid .lb-demo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: var(--lb-s-6); }
-  /* The link sits at the foot of each card so OPEN THE DEMO lines up across a row. */
-  .lb-demos__grid .lb-demo .lb-work__body { height: 100%; grid-template-rows: auto auto auto 1fr; }
-  .lb-demos__grid .lb-demo .lb-textlink { align-self: end; justify-self: start; }
-  .lb-demos__grid .lb-demo .lb-work__shot { order: 0; }
-  .lb-demos__grid .lb-demo .lb-work__name { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem); }
+  @media (min-width: 1100px) {
+    .lb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lb-grid > .lb-card:nth-child(3n + 1):last-child { grid-column: 2; }
+  }
+  .lb-grid .lb-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: var(--lb-s-6); }
+  .lb-grid .lb-card .lb-work__shot { order: 0; }
+  .lb-grid .lb-card .lb-work__name { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem); }
+  /* The link sits at the foot of each card so VIEW SITE lines up across a row. */
+  .lb-grid .lb-card .lb-work__body { height: 100%; grid-template-rows: auto auto auto 1fr; }
+  .lb-grid .lb-card .lb-textlink { align-self: end; justify-self: start; }
   .lb-work__note { display: grid; justify-items: center; gap: var(--lb-s-6); margin-top: var(--lb-s-16); text-align: center; }
   .lb-section--tight { padding-block: calc(var(--lb-section-y) * 0.5); }
   .lb-owner__btn { justify-self: start; }
