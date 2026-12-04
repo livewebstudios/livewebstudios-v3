@@ -140,9 +140,9 @@ const dayJob = REBUILDS.filter((r) => r.href && !onThisPage.includes(r.name)).sl
           Four bands, four builds.
           <p slot="lede">Four bands, four looks, built to show what a band site can do. Open one and click around: every page works.</p>
         </SectionHead>
-        <div class="lb-work">
+        <div class="lb-demos__grid">
           {demos.map((d) => (
-            <article class="lb-work__item" data-reveal>
+            <article class="lb-work__item lb-demo" data-reveal>
               <a class="lb-work__shot" href={`../demos/bands/${d.slug}/index.html`} target="_blank" rel="noopener" aria-label={`Open the ${d.name} demo`}>
                 <PictureFrame src={`${rel}images/portfolio/band-${d.slug}.jpg`} alt={d.alt} width={1280} height={720} ratio="16x9" parallax />
                 <Nameplate class="lb-work__tag">DEMO BUILD</Nameplate>
@@ -200,6 +200,22 @@ const dayJob = REBUILDS.filter((r) => r.href && !onThisPage.includes(r.name)).sl
 <style>
   .lb-work__name { font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem); }
   .lb-demos { margin-top: var(--lb-s-16); }
+  /* Demo cards: one column on phones, two from 700px, three from 1100px.
+     Each card stacks shot over copy (no alternating sides like the client
+     rows). Four cards in three columns leave one over: it sits in the middle
+     column so the second row stays centred under the first. */
+  .lb-demos__grid { display: grid; gap: var(--lb-s-12) var(--lb-s-8); grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .lb-demos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) {
+    .lb-demos__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lb-demos__grid > .lb-demo:nth-child(3n + 1):last-child { grid-column: 2; }
+  }
+  .lb-demos__grid .lb-demo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: var(--lb-s-6); }
+  /* The link sits at the foot of each card so OPEN THE DEMO lines up across a row. */
+  .lb-demos__grid .lb-demo .lb-work__body { height: 100%; grid-template-rows: auto auto auto 1fr; }
+  .lb-demos__grid .lb-demo .lb-textlink { align-self: end; justify-self: start; }
+  .lb-demos__grid .lb-demo .lb-work__shot { order: 0; }
+  .lb-demos__grid .lb-demo .lb-work__name { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem); }
   .lb-work__note { display: grid; justify-items: center; gap: var(--lb-s-6); margin-top: var(--lb-s-16); text-align: center; }
   .lb-section--tight { padding-block: calc(var(--lb-section-y) * 0.5); }
   .lb-owner__btn { justify-self: start; }
