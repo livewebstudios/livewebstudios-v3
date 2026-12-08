@@ -876,7 +876,9 @@ h1.page-h1 em{font-style:normal;color:var(--cyan-soft)}
 .field input:focus,.field select:focus,.field textarea:focus{
   outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.14);
 }
-.field select{appearance:none;cursor:pointer}
+.field select{appearance:none;cursor:pointer;color-scheme:dark}
+/* The open list is drawn by the OS: give options a dark ground or light text lands on white. */
+.field select option{background:#0B0F16;color:var(--ink)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden} /* Formspree honeypot */
 .form-actions{margin-top:.4rem}
 
