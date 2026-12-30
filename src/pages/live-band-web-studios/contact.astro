@@ -4,9 +4,11 @@
  * Every call to action under /live-band-web-studios/ lands here, so a band or
  * an agent never leaves the gold room for the blue Live Web Studios form.
  *
- * Same Formspree endpoint as /contact (mbdqyrwg), same honeypot and the same
- * _next rewrite, so there is nothing new to set up. The subject line and the
- * hidden `source` field mark it as a band enquiry.
+ * Its own Formspree form, xbgybdrb "contactpage-lbws" (Jon 2026-12-30). It does
+ * not share /contact's form: a redirect set in the Formspree dashboard beats
+ * _next, so one form can only ever return to one thank-you page. Same honeypot
+ * and _next fallback as /contact. The subject line and the hidden `source`
+ * field mark it as a band enquiry.
  *
  * ?type=agency preselects the agency option; ?tier=basic or ?tier=pro (the two
  * pricing buttons) fills the hidden tier field and shows one line over the
@@ -38,12 +40,13 @@ import Led from "../../components/lbws/Led.astro";
       <Plate variant="raised" class="lb-contact__form" data-reveal>
         <p class="lb-contact__tier lb-mono lb-mono--sm" id="lb-tier-note" hidden><Led /><span>You're asking about: <span data-tier-name></span>.</span></p>
 
-        <form id="lb-contact-form" action="https://formspree.io/f/mbdqyrwg" method="POST">
-          {/* Formspree redirects from its own server, so _next has to be an
-              absolute URL. The script at the foot of the page rewrites it to
-              whatever host this page is served from, so a test on localhost or
-              a deploy preview comes back there. The literal is the no-JS
-              fallback. Same pattern as /contact. */}
+        <form id="lb-contact-form" action="https://formspree.io/f/xbgybdrb" method="POST">
+          {/* Fallback only. The redirect set in the Formspree dashboard beats
+              _next, so every send, a test from localhost or a deploy preview
+              included, returns to the live gold thank-you page. If that redirect
+              is ever cleared, _next takes over: it has to be an absolute URL, and
+              the script at the foot of the page rewrites it to whatever host this
+              page is served from. The literal is the no-JS value. */}
           <input type="hidden" name="_next" value="https://livewebstudios.com/live-band-web-studios/thank-you.html" />
           <input type="hidden" name="_subject" value="New LBWS Inquiry" />
           <input type="hidden" name="source" value="live-band" />
