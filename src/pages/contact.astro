@@ -42,7 +42,7 @@ import HeroActions from "../components/HeroActions.astro";
       <StudioBg scene="keys" scrim="strong" />
       <div class="wrap contact-grid">
         <!-- FORM -->
-        <Glass class="reveal" innerClass="form-pad">
+        <Glass class="reveal contact-solid" innerClass="form-pad">
           <!-- Real live Formspree endpoint, ported from the live contact page -->
           <form
             id="contact-form"
@@ -119,7 +119,10 @@ import HeroActions from "../components/HeroActions.astro";
         </Glass>
 
         <!-- DETAILS -->
-        <aside class="contact-aside reveal">
+        {/* One card, not five (Jon 2026-12-30): name, email, phone, area and
+            social are one answer to "how do I reach you". */}
+        <Glass class="reveal contact-solid" innerClass="form-pad">
+        <aside class="contact-aside" aria-label="Contact details">
           <!-- Jon 2026-10-12: the lwsface avatar that sat beside the heading is
                gone from this page; it stays in the footer. -->
           <div class="contact-who">
@@ -156,6 +159,7 @@ import HeroActions from "../components/HeroActions.astro";
             <Social />
           </div>
         </aside>
+        </Glass>
       </div>
     </section>
   </main>
@@ -206,6 +210,30 @@ import HeroActions from "../components/HeroActions.astro";
 </Base>
 
 <style>
+  /* Solid panels (Jon 2026-12-30: the keyboard photo read through the form
+     fields). The photo now shows around the two cards, never through them. */
+  .contact-grid :global(.contact-solid .glass) {
+    background: #06080d;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .contact-grid .field :is(input, select, textarea) { background-color: #12161f; }
+
+  /* The details are rows inside one card, split by hairlines. */
+  .contact-grid .contact-aside { display: block; margin: 0; padding: 0; background: none; border: 0; }
+  .contact-grid .contact-line {
+    margin: 0;
+    padding: 1rem 0;
+    background: none;
+    border: 0;
+    border-top: 1px solid rgb(255 255 255 / .12);
+    border-radius: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .contact-grid .contact-aside > p { margin: .6rem 0 1.4rem; }
+  .contact-grid .contact-line--social { padding-bottom: 0; }
+
   /* Label/heading block at the top of the details column. */
   .contact-who {
     display: flex;
