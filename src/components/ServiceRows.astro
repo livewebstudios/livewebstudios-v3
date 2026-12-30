@@ -21,6 +21,13 @@
  * exception to the Live AI "orange flat only" rule. Rows without an href
  * (the /ai model trio describes, it does not link) render as a plain card
  * with no arrow.
+ *
+ * Jon 2026-12-30: layout="grid" (home only) sets the cards two across. As
+ * rows, each card ran about 180px tall because the 17rem points column
+ * wrapped every point to two lines, so six services took about 1,150px. In
+ * the grid the points run across the foot of the card behind a top hairline.
+ * The default, "rows", is untouched: /services, /industries, /ai and
+ * /ai/proof render exactly as before.
  */
 import CardIcon from "./CardIcon.astro";
 
@@ -41,11 +48,13 @@ export interface Props {
   id?: string;
   /** "blue" (hubs, default) or "ai" (Live AI orange, /ai). */
   theme?: "blue" | "ai";
+  /** "rows" (default) or "grid": two-across cards, used on the home page. */
+  layout?: "rows" | "grid";
 }
-const { items, label, id, theme = "blue" } = Astro.props;
+const { items, label, id, theme = "blue", layout = "rows" } = Astro.props;
 ---
 
-<div class:list={["svc-cat", "reveal", !label && "svc-cat--full", theme === "ai" && "svc-cat--ai"]} id={id}>
+<div class:list={["svc-cat", "reveal", !label && "svc-cat--full", theme === "ai" && "svc-cat--ai", layout === "grid" && "svc-cat--grid"]} id={id}>
   {label && <h2 class="svc-cat__label">{label}</h2>}
   <ul class="svc-list">
     {items.map((c) => {
@@ -292,5 +301,40 @@ const { items, label, id, theme = "blue" } = Astro.props;
   @media (max-width: 1280px) {
     .svc-cat--ai .svc-row__get { border-top-color: rgba(232, 101, 10, 0.2); }
     .svc-row--static.svc-row--points { grid-template-columns: var(--svc-ico) minmax(0, 1fr); }
+  }
+
+  /* ---- layout="grid": two-across cards (home) ----
+     Written after every rule above and one class deeper, so it wins at every
+     width without touching the rows. Icon, title and one-line body on the
+     first row with the arrow top right; the points run across the foot. */
+  .svc-cat--grid .svc-list { gap: 1rem; }
+  @media (min-width: 1000px) {
+    .svc-cat--grid .svc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .svc-cat--grid .svc-list > li { display: grid; }
+  .svc-cat--grid .svc-row,
+  .svc-cat--grid .svc-row--points {
+    --svc-ico: 56px;
+    grid-template-columns: var(--svc-ico) minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    gap: 0.9rem 1.1rem;
+    padding: 1.1rem 1.25rem 1.15rem;
+  }
+  .svc-cat--grid .svc-row--points :global(.ico-anim) { grid-row: 1; }
+  .svc-cat--grid .svc-row--points .svc-row__go { grid-column: 3; grid-row: 1; align-self: start; }
+  .svc-cat--grid .svc-row__get {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    padding: 0.8rem 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(56, 189, 248, 0.2);
+  }
+  .svc-cat--grid .svc-row__get li { font-size: 0.8rem; line-height: 1.4; }
+  @media (max-width: 600px) {
+    .svc-cat--grid .svc-row__get { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

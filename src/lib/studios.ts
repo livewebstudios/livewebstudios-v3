@@ -183,136 +183,42 @@ export const studioNav: Record<StudioKey, StudioNav> = {
 
 /* ---- Services mega menu ---------------------------------------------- */
 
-export interface ServicePane {
-  key: StudioKey;
-  /** Left-rail row. Clicking it goes to the studio home. */
-  rail: string;
-  cols: { heading: string; links: [string, string][] }[];
-}
+/* Jon 2026-12-30: the Services panel is one pane, no left rail. The three
+   Live Web Studios columns, then a fourth column with one row per studio,
+   each going to that studio's home. The band forms, the AI sub-pages and the
+   photo case studies left this menu: they are in each studio's own nav. */
+export const serviceCols: { heading: string; color: string; links: [string, string][] }[] = [
+  {
+    heading: "Build",
+    color: "#38BDF8",
+    links: [
+      ["Website Design", "services/website-design.html"],
+      ["E-Commerce", "services/ecommerce.html"],
+      ["Hosting", "services/hosting.html"],
+      ["Maintenance Plans", "services/maintenance-plans.html"],
+      ["SEO & Marketing", "services/seo.html"],
+      ["AI Platform", "services/ai-platform.html"],
+    ],
+  },
+  {
+    heading: "Brand",
+    color: "#FCD34D",
+    links: [
+      ["Branding", "services/branding.html"],
+      ["Logo Design", "services/logo-design.html"],
+      ["Custom Styles & Cards", "services/custom-styles-and-carousel-cards.html"],
+      ["Consulting", "services/consulting.html"],
+    ],
+  },
+  { heading: "Legal", color: "#C9A55A", links: [["Expert Witness", "services/expert-witness.html"]] },
+];
 
-/* Cross-listing is deliberate (Jon 2026-11-16): AI Platform sits under Web
-   Services and AI, AI Image under Photo/Image and AI. One page each, two menu
-   entries. */
-export const servicePanes: ServicePane[] = [
-  {
-    key: "lws",
-    rail: "Web Services",
-    cols: [
-      {
-        heading: "Build",
-        links: [
-          ["Website Design", "services/website-design.html"],
-          ["E-Commerce", "services/ecommerce.html"],
-          ["Hosting", "services/hosting.html"],
-          ["Maintenance Plans", "services/maintenance-plans.html"],
-          ["SEO & Marketing", "services/seo.html"],
-          ["AI Platform", "services/ai-platform.html"],
-        ],
-      },
-      {
-        heading: "Brand",
-        links: [
-          ["Branding", "services/branding.html"],
-          ["Logo Design", "services/logo-design.html"],
-          ["Custom Styles & Cards", "services/custom-styles-and-carousel-cards.html"],
-          ["Consulting", "services/consulting.html"],
-        ],
-      },
-      { heading: "Legal", links: [["Expert Witness", "services/expert-witness.html"]] },
-    ],
-  },
-  {
-    key: "band",
-    rail: "Band/Musician Services",
-    cols: [
-      {
-        heading: "Band sites",
-        links: [
-          ["Live Band Home", "live-band-web-studios.html"],
-          ["Portfolio", "live-band-web-studios/portfolio.html"],
-          ["Band Art & Cards", "live-band-web-studios/band-art-and-carousel-cards.html"],
-          ["Pricing", "live-band-web-studios/pricing.html"],
-        ],
-      },
-      { heading: "Forms", links: bandForms },
-      { heading: "Read", links: [["Live Band Blog", "live-band-web-studios/blog.html"]] },
-    ],
-  },
-  {
-    key: "ai",
-    rail: "AI Workflow/Automation Services",
-    cols: [
-      {
-        heading: "Services",
-        links: [
-          ["Office Automation", "ai/services.html#automation"],
-          ["AI Content in Your Voice", "ai/services.html#content"],
-          ["AI Video & Photos", "ai/services.html#media"],
-          ["Monthly Search Reports", "ai/services.html#reporting"],
-        ],
-      },
-      {
-        /* Three of these moved under /ai on 2026-11-16 (handoff section 4).
-           AI Platform and AI Image stay under /services, cross-listed. */
-        heading: "More AI services",
-        links: [
-          ["AI Platform", "services/ai-platform.html"],
-          ["AI Business Services", "ai/business-services.html"],
-          ["AI Workflow", "ai/workflow.html"],
-          ["AI Image", "services/ai-image.html"],
-          ["Email Writing", "ai/email-writing.html"],
-        ],
-      },
-      {
-        heading: "LiveAiStudios",
-        links: [
-          ["Home", "ai.html"],
-          ["Proof", "ai/proof.html"],
-          ["How It Works", "ai/how-it-works.html"],
-          ["Insights", "ai/blog.html"],
-          ["Start With AI", "ai/start.html"],
-        ],
-      },
-    ],
-  },
-  {
-    key: "lwp",
-    rail: "Photo/Image Services",
-    cols: [
-      {
-        heading: "Services",
-        links: [
-          ["Services", lwp("live-web-photos/services.html", "services.html")],
-          ["AI Portraits", lwp("live-web-photos/ai-portraits.html", "professional-portfolio.html")],
-          ["AI Image", "services/ai-image.html"],
-          ["Pricing", lwp("live-web-photos/pricing.html", "pricing.html")],
-        ],
-      },
-      { heading: "Case studies", links: caseStudies },
-      {
-        heading: "Live Web Photos",
-        links: [
-          ["Home", lwp("live-web-photos.html", "")],
-          ["About", lwp("live-web-photos/about.html", "about.html")],
-          ["Get a Free Sample", lwp("live-web-photos/contact.html", "contact.html")],
-        ],
-      },
-    ],
-  },
-  {
-    key: "ns",
-    rail: "Personal Site Services",
-    cols: [
-      {
-        heading: "Namesake",
-        links: [
-          ["Overview", "namesake.html"],
-          ["How It Works", "namesake/how-it-works.html"],
-          ["Start Yours", "namesake/start.html"],
-        ],
-      },
-    ],
-  },
+/** The Studios column. `color` is the studio's soft tint. */
+export const serviceStudios: { key: StudioKey; label: string; color: string }[] = [
+  { key: "band", label: "Band & Musician Sites", color: "#FCD34D" },
+  { key: "ai", label: "AI Workflow & Automation", color: "#F6A066" },
+  { key: "lwp", label: "Photo & Image Services", color: "#F472B6" },
+  { key: "ns", label: "Personal Sites", color: "#86EFAC" },
 ];
 
 /* ---- Ticker ----------------------------------------------------------- */

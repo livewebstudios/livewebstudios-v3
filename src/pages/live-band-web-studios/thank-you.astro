@@ -30,6 +30,11 @@ const rel = relPrefix(Astro.url.pathname);
       <p class="lb-ty__call">Need something today? Call <a href="tel:7328019611">732.801.9611</a>.</p>
     </div>
   </PageHero>
+  {/* Lead tracking (Jon 2026-12-30): one GA4 event per form sent. Guarded, so
+      it never throws where gtag is blocked or absent. */}
+  <script is:inline>
+    if (typeof gtag === "function") gtag("event", "generate_lead", { studio: "band" });
+  </script>
 </LiveBandLayout>
 
 <style>

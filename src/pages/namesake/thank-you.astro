@@ -47,6 +47,11 @@ import Marquee from "../../components/Marquee.astro";
   </main>
 
   <Footer />
+  {/* Lead tracking (Jon 2026-12-30): one GA4 event per form sent. Guarded, so
+      it never throws where gtag is blocked or absent. */}
+  <script is:inline>
+    if (typeof gtag === "function") gtag("event", "generate_lead", { studio: "namesake" });
+  </script>
 </Base>
 
 <style>

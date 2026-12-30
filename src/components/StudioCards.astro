@@ -1,6 +1,6 @@
 ---
 /**
- * StudioCards: the four sub-studios as glass cards under the home hero copy.
+ * StudioCards: the four sub-studios as glass cards on the home page.
  *
  * Jon 2026-11-16. Replaces the boxed link row that used to sit at the bottom
  * right of the home hero. One card per sub-studio, in studio-strip order.
@@ -8,8 +8,12 @@
  * one line of description, and the whole card is the link.
  *
  * Card style is fixed by the handoff: 5% white fill, 14px blur, a 1px border
- * in the studio colour at 45% alpha, 14px radius, a 3px lift on hover. Four
- * across on desktop, two by two under 980px.
+ * in the studio colour at 45% alpha, 14px radius, a 3px lift on hover.
+ *
+ * Jon 2026-12-30: the cards left the hero for their own section below
+ * Services ("Also in the building"). The band card is first and widest:
+ * 2fr 1fr 1fr 1fr from 980px; below that it spans the row and the other three
+ * sit under it (three across from 640px, stacked below).
  */
 import { relPrefix } from "../lib/relPrefix";
 import { studioCards, studioByKey, studioNav, link } from "../lib/studios";
@@ -44,11 +48,12 @@ const rel = relPrefix(Astro.url.pathname);
 <style>
   .studio-cards {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 16px;
     width: 100%;
     max-width: 1240px;
-    margin-top: 2.75rem;
+    /* Was tuned for the hero; the section head above sets the gap now. */
+    margin: 0 auto;
   }
   .studio-card {
     /* Label text takes the soft tint: the base colours do not all clear
@@ -122,9 +127,11 @@ const rel = relPrefix(Astro.url.pathname);
 
   @media (max-width: 980px) {
     .studio-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-top: 2rem;
+    }
+    .studio-card--band {
+      grid-column: 1 / -1;
     }
     .studio-card {
       min-height: 132px;
@@ -137,6 +144,11 @@ const rel = relPrefix(Astro.url.pathname);
     .studio-card--ai .studio-card-mark img { max-height: 18px; }
     .studio-card--lwp .studio-card-mark img { max-height: 26px; }
     .studio-card--ns .studio-card-mark img { max-height: 30px; }
+  }
+  @media (max-width: 639px) {
+    .studio-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .studio-card {

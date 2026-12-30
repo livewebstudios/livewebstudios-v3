@@ -32,7 +32,8 @@ import {
   studioNav,
   lwsLinks,
   aboutRows,
-  servicePanes,
+  serviceCols,
+  serviceStudios,
   link,
 } from "../lib/studios";
 
@@ -56,17 +57,6 @@ const here = navKey(path);
    so it stays lit only on the section index itself. */
 const isSection = (href: string) =>
   ctx === "ai" && navKey(href) === "ai/blog" && here.startsWith("ai/blog/");
-
-/* Column colours in the Services panel. Web Services keeps one hue per
-   column (Build cyan, Brand gold, Legal brass); every other studio's pane
-   runs in that studio's soft tint. */
-const paneTint: Record<string, { rgb: string; cols: string[] }> = {
-  lws: { rgb: "56 189 248", cols: ["#38BDF8", "#FCD34D", "#C9A55A"] },
-  band: { rgb: "252 211 77", cols: ["#FCD34D"] },
-  ai: { rgb: "232 101 10", cols: ["#F6A066"] },
-  lwp: { rgb: "233 30 140", cols: ["#F472B6"] },
-  ns: { rgb: "74 222 128", cols: ["#86EFAC"] },
-};
 ---
 
 <StudioStrip />
@@ -116,38 +106,24 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
 
               {mega === "services" && (
                 <div class="sn-mega sn-mega--services" id={panelId} role="region" aria-label="Services">
-                  {/* Each pane sits straight after its rail row in the source,
-                      so Tab walks row, that row's links, next row. The grid
-                      puts the rows in column one and the live pane in column
-                      two whatever the source order. */}
-                  <div class="svc" data-svc>
-                    <p class="svc-head">Start here</p>
-                    {servicePanes.map((pane, i) => {
-                      const tint = paneTint[pane.key];
-                      return (
-                        <>
-                          <a
-                            class:list={["svc-rail", i === 0 && "is-on"]}
-                            href={link(rel, studioByKey(pane.key).href)}
-                            data-pane={pane.key}
-                            style={`--r:${tint.rgb};grid-row:${i + 2}`}
-                          >{pane.rail} <span aria-hidden="true">→</span></a>
-                          <div
-                            class:list={["svc-pane", `svc-pane--${pane.key}`, i === 0 && "is-on"]}
-                            data-pane={pane.key}
-                          >
-                            {pane.cols.map((col, c) => (
-                              <div class="svc-col" style={`--k:${tint.cols[c] ?? tint.cols[0]}`}>
-                                <p class="svc-col-head">{col.heading}</p>
-                                {col.links.map(([label, href]) => (
-                                  <a href={link(rel, href)}>{label}</a>
-                                ))}
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      );
-                    })}
+                  {/* One pane (Jon 2026-12-30): Build, Brand, Legal, then a
+                      Studios column. Static HTML; Tab walks the columns left
+                      to right in source order. */}
+                  <div class="svc">
+                    {serviceCols.map((col) => (
+                      <div class="svc-col" style={`--k:${col.color}`}>
+                        <p class="svc-col-head">{col.heading}</p>
+                        {col.links.map(([label, href]) => (
+                          <a href={link(rel, href)}>{label}</a>
+                        ))}
+                      </div>
+                    ))}
+                    <div class="svc-col svc-col--studios">
+                      <p class="svc-col-head">Studios</p>
+                      {serviceStudios.map((st) => (
+                        <a href={link(rel, studioByKey(st.key).href)} style={`--k:${st.color}`}>{st.label}</a>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -213,23 +189,14 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
 
     var mq = window.matchMedia("(max-width: 980px)");
     var dds = header.querySelectorAll("[data-dd]");
-    var svc = header.querySelector("[data-svc]");
     var timer;
 
-    var showPane = function (key) {
-      if (!svc) return;
-      svc.querySelectorAll("[data-pane]").forEach(function (el) {
-        el.classList.toggle("is-on", el.dataset.pane === key);
-      });
-    };
     var setOpen = function (dd, open) {
       var was = dd.classList.contains("is-open");
       if (was === open) return;
       dd.classList.toggle("is-open", open);
       var btn = dd.querySelector(".sn-caret");
       if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
-      // The Services panel always opens on Web Services.
-      if (open && dd.dataset.dd === "services") showPane("lws");
     };
     var closeAll = function (except) {
       dds.forEach(function (dd) {
@@ -266,28 +233,6 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
         if (!dd.contains(e.relatedTarget)) setOpen(dd, false);
       });
     });
-
-    // Services rail: hover or focus a row and the right side swaps to that
-    // studio's list. A click goes to the studio home. On a touch screen the
-    // first tap on a row shows its list and the second tap follows the link.
-    if (svc) {
-      svc.querySelectorAll(".svc-rail").forEach(function (row) {
-        var key = row.dataset.pane;
-        var touchSwap = false;
-        row.addEventListener("pointerdown", function (e) {
-          touchSwap = e.pointerType === "touch" && !row.classList.contains("is-on");
-        });
-        row.addEventListener("mouseenter", function () { showPane(key); });
-        row.addEventListener("focus", function () { showPane(key); });
-        row.addEventListener("click", function (e) {
-          if (touchSwap) {
-            e.preventDefault();
-            showPane(key);
-          }
-          touchSwap = false;
-        });
-      });
-    }
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
@@ -594,22 +539,20 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
     height: calc((var(--nav-h) - var(--sn-box)) / 2 + 2px);
   }
 
-  /* ---- Services: "Start here" rail + the hovered studio's list ---- */
+  /* ---- Services: one pane, four columns (Jon 2026-12-30) ---- */
   .sn-mega--services {
     top: 100%;
     left: 0;
     right: 0;
-    width: min(1160px, calc(100% - 2rem));
+    width: min(1000px, calc(100% - 2rem));
     margin-inline: auto;
   }
   .svc {
     display: grid;
-    grid-template-columns: 298px minmax(0, 1fr);
-    grid-template-rows: auto repeat(5, auto) 1fr;
-    column-gap: 22px;
-    min-height: 300px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr);
+    gap: 26px;
+    align-items: start;
   }
-  .svc-head,
   .svc-col-head {
     margin: 0 0 8px;
     font-family: var(--mono);
@@ -618,63 +561,13 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
     letter-spacing: 0.16em;
     line-height: 1.5;
     text-transform: uppercase;
-    color: #a9b5c4;
   }
-  .svc-head {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .svc-rail {
-    grid-column: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 44px;
-    margin-bottom: 6px;
-    padding: 0 12px;
-    border-radius: 8px;
-    font-family: var(--sans);
-    font-size: 14.5px;
-    font-weight: 600;
-    line-height: 1.2;
-    color: #fff;
-    background: linear-gradient(135deg, rgb(var(--r) / 0.16), rgb(var(--r) / 0.04));
-    border: 1px solid rgb(var(--r) / 0.4);
-    transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
-  }
-  .svc-rail span {
-    color: rgb(var(--r));
-    transition: transform 0.2s var(--ease);
-  }
-  .svc-rail:hover {
-    background: rgb(var(--r) / 0.24);
-  }
-  .svc-rail.is-on {
-    background: rgb(var(--r) / 0.3);
-    border-color: rgb(var(--r));
-  }
-  .svc-rail.is-on span {
-    transform: translateX(3px);
-  }
-  .svc-pane {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    display: none;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 26px;
-    align-content: start;
+  /* The Studios column sits behind a hairline; its heading stays neutral
+     because each row below carries its own studio colour. */
+  .svc-col--studios {
+    --k: #a9b5c4;
     padding-left: 26px;
     border-left: 1px solid rgb(255 255 255 / 0.1);
-  }
-  .svc-pane.is-on {
-    display: grid;
-    /* The list swaps under a moving pointer. A short fade reads as one panel
-       changing its contents; a hard cut read as a flicker. */
-    animation: svc-pane-in 0.14s var(--ease);
-  }
-  @keyframes svc-pane-in {
-    from { opacity: 0; }
   }
   .svc-col-head {
     color: var(--k);
@@ -816,12 +709,10 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
     .sn-logo--lwp img { max-height: 28px; }
     .sn-logo--ns img { max-height: 38px; }
     .svc {
-      grid-template-columns: 250px minmax(0, 1fr);
-    }
-    .svc-pane {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
-      padding-left: 20px;
+    }
+    .svc-col--studios {
+      padding-left: 18px;
     }
   }
 
@@ -967,22 +858,12 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
     .sitenav:not(.is-js) .sn-dd:focus-within > .sn-mega {
       display: grid;
     }
-    /* The five studios are already in the strip above, so the sheet carries
-       the Web Services list alone. */
+    /* The same four columns, stacked. */
     .svc {
-      display: block;
-      min-height: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
     }
-    .svc-head,
-    .svc-rail,
-    .svc-pane,
-    .svc-pane.is-on {
-      display: none;
-    }
-    .svc-pane.svc-pane--lws {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px 20px;
+    .svc-col--studios {
       padding-left: 0;
       border-left: 0;
     }
@@ -1035,9 +916,6 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
     }
   }
   @media (max-width: 420px) {
-    .svc-pane.svc-pane--lws {
-      grid-template-columns: 1fr;
-    }
     /* Small phones: the button gives back some padding so the logo, the one
        item that shrinks, is not squeezed to a sliver beside a three-word
        button. The burger keeps its 44px target. */
@@ -1061,8 +939,6 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
     .sn-btn,
     .sn-mega,
     .sn-sheet,
-    .svc-rail,
-    .svc-rail span,
     .svc-col a,
     .about-row,
     .drop-link {
@@ -1071,9 +947,6 @@ const paneTint: Record<string, { rgb: string; cols: string[] }> = {
     .sn-mega,
     .sn-sheet {
       transform: none;
-    }
-    .svc-pane.is-on {
-      animation: none;
     }
   }
 </style>

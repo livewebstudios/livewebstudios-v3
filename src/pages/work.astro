@@ -16,10 +16,13 @@ import Marquee from "../components/Marquee.astro";
 import HeroActions from "../components/HeroActions.astro";
 import { imageSize } from "../lib/imageSize";
 import { REBUILDS } from "../lib/aiStudio";
+import StageDoor from "../components/StageDoor.astro";
 
 /* Same list as /ai/proof (src/lib/aiStudio.ts REBUILDS). No href = this
    site, which links home in the same tab. */
-const projects = REBUILDS.map((r) => ({
+/* Jon 2026-12-30: band and musician sites live on the Live Band portfolio. */
+const BAND_SITES = ["The British Invasion Years", "Jon Wolf Studios"];
+const projects = REBUILDS.filter((r) => !BAND_SITES.includes(r.name)).map((r) => ({
   cat: r.industry,
   title: r.name,
   img: `images/portfolio/${r.img}.jpg`,
@@ -153,6 +156,20 @@ const pickers = [
       </div>
     </section>
 
+    {/* The door to the band room (Jon 2026-12-30). The band and musician
+        sites left the grid above; this is where a musician goes to see them. */}
+    <section class="work-door">
+      <div class="wrap">
+        <StageDoor
+          tape="For Musicians"
+          title="Play in a Band? Those Sites Have Their Own Room."
+          text="Tribute acts and touring bands. Same builder, different stage."
+          label="See the Band Sites"
+          href="live-band-web-studios/portfolio.html"
+        />
+      </div>
+    </section>
+
     <!-- CTA -->
     <!-- Photo URL is set inline, not in the stylesheet: styles are inlined into
          every page at every depth, so a url() written in global.css would
@@ -176,6 +193,10 @@ const pickers = [
 </Base>
 
 <style>
+  /* The StageDoor panel in its own band between Website Demos and the CTA.
+     The panel's own 3.5rem bottom margin is the gap under it. */
+  .work-door { padding-block: 0.5rem 1.5rem; }
+
   /* Four across on desktop, same rhythm as the /ai/proof grid (Jon
      2026-10-10). auto-fill steps down to 3, 2, then 1 on its own. */
   .work-grid {

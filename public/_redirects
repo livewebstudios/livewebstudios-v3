@@ -57,6 +57,11 @@
 /ai.html                                                               /ai                          301
 
 
+# The old "Coming Soon" teaser is gone (Jon 2026-12-30). liveaistudios.com
+# still forwards to this address, so it lands on /ai.
+/ecosystem/live-ai-studios        /ai   301
+/ecosystem/live-ai-studios.html   /ai   301
+
 # ===== AI SERVICE PAGES MOVED INTO LiveAiStudios (Jon 2026-11-16) =====
 # Five-studio navigation, handoff section 4. Three AI pages left /services
 # for /ai. Clean, trailing-slash and .html forms of each old address.

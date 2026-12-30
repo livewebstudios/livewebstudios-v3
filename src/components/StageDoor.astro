@@ -1,6 +1,7 @@
 ---
 /**
- * StageDoor — the crossover strip on the LWS /blog index, and only there.
+ * StageDoor — the crossover strip on the LWS /blog index and, since
+ * 2026-12-30, on /work (pointing at the band portfolio).
  *
  * The idea: the musician link should not read as one more grey filter pill. It
  * should look like a piece of the Live Band world leaking into a clean agency
@@ -14,29 +15,40 @@
  *
  * Not on LWS category pages, and never inside an LWS post. Agency articles
  * carry no music links.
+ *
+ * Jon 2026-12-30: five optional props so /work can run the same panel with
+ * its own words and target. Each defaults to the /blog values, so /blog
+ * renders exactly as before. `href` is relative to the site root.
  */
 import Arrow from "./Arrow.astro";
 import { relPrefix } from "../lib/relPrefix";
 const rel = relPrefix(Astro.url.pathname);
+
+interface Props { tape?: string; title?: string; text?: string; label?: string; href?: string }
+const {
+  tape = "For Musicians",
+  title = "Play in a Band? This Room's for You.",
+  text = "Jon has played in working bands for as long as he's been building websites. Everything he's learned about getting booked and filling rooms has its own blog now.",
+  label = "Musicians, This Way",
+  href = "live-band-web-studios/blog.html",
+} = Astro.props;
 ---
 
 <aside class="stage-door theme-live-band" aria-labelledby="stage-door-title">
   <span class="stage-door__hw" aria-hidden="true"></span>
-  <span class="stage-door__tape" aria-hidden="true">For Musicians</span>
+  <span class="stage-door__tape" aria-hidden="true">{tape}</span>
 
   <div class="stage-door__body">
     <h2 id="stage-door-title" class="stage-door__title">
-      Play in a Band? This Room's for You.
+      {title}
     </h2>
     <p class="stage-door__text">
-      Jon has played in working bands for as long as he's been building
-      websites. Everything he's learned about getting booked and filling rooms
-      has its own blog now.
+      {text}
     </p>
   </div>
 
-  <a class="stage-door__link" href={`${rel}live-band-web-studios/blog.html`}>
-    Musicians, This Way
+  <a class="stage-door__link" href={`${rel}${href}`}>
+    {label}
     <Arrow dir="out" />
   </a>
 </aside>
