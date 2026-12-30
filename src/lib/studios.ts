@@ -106,7 +106,7 @@ const caseStudies: [string, string][] = [
   ["Floral & Specialty", lwp("live-web-photos/case-studies/floral.html", "case-studies/floral.html")],
 ];
 
-const bandForms: [string, string][] = [
+export const bandForms: [string, string][] = [
   ["Band Bio Form", "live-band-web-studios/forms/band-bio-form.html"],
   ["Band Member Bio Form", "live-band-web-studios/forms/band-member-bio-form.html"],
   ["Music Photo Form", "live-band-web-studios/forms/music-photo-form.html"],
@@ -120,8 +120,10 @@ export const studioNav: Record<StudioKey, StudioNav> = {
     links: lwsLinks,
     cta: { label: "Let's Talk", href: "contact.html" },
   },
-  /* Order and labels match the live site. "Forms" stays a real link and also
-     opens a dropdown of the four form pages. */
+  /* Jon 2026-12-30: Agencies takes the Forms slot and nothing here opens a
+     dropdown. The four form pages moved to the "Clients" column of the band
+     footer (BandFooter.astro, built from bandForms above); the forms hub
+     keeps its address. The CTA stays in the gold room. */
   band: {
     label: "Live Band Web Studios",
     logo: { src: "images/logo-live-band-gold-v2.svg", alt: "Live Band Web Studios", width: 964, height: 300 },
@@ -131,9 +133,9 @@ export const studioNav: Record<StudioKey, StudioNav> = {
       { label: "Band Art", href: "live-band-web-studios/band-art-and-carousel-cards.html" },
       { label: "Pricing", href: "live-band-web-studios/pricing.html" },
       { label: "Blog", href: "live-band-web-studios/blog.html" },
-      { label: "Forms", href: "live-band-web-studios/forms.html", children: bandForms },
+      { label: "Agencies", href: "live-band-web-studios/agencies.html" },
     ],
-    cta: { label: "Let's Talk", href: "contact.html" },
+    cta: { label: "Let's Talk", href: "live-band-web-studios/contact.html" },
   },
   ai: {
     label: "LiveAiStudios",

@@ -3,9 +3,8 @@
  * PostCta — the end-of-post call to action on LBWS posts. This one stays in the
  * amber room on purpose: DayJob sells the credential, this sells the service.
  *
- * The contact link carries ?source=live-band so the Formspree submission
- * arrives already tagged as a band enquiry (see the reader script at the foot
- * of src/pages/contact.astro).
+ * The button goes to the gold contact page (Jon 2026-12-30), which tags the
+ * Formspree submission as a band enquiry itself, so no ?source= is needed.
  */
 import Arrow from "./Arrow.astro";
 import { relPrefix } from "../lib/relPrefix";
@@ -20,7 +19,7 @@ const rel = relPrefix(Astro.url.pathname);
     Jon builds websites for bands and working musicians. If yours isn't getting
     you booked, he's happy to take a look.
   </p>
-  <a class="post-cta__btn" href={`${rel}contact.html?source=live-band`}>
+  <a class="post-cta__btn" href={`${rel}live-band-web-studios/contact.html`}>
     Let's Talk
     <Arrow dir="in" />
   </a>

@@ -23,11 +23,12 @@ import { relPrefix } from "../lib/relPrefix";
 import { TURNSTILE_SITE_KEY, subscribeAction } from "../lib/newsletter";
 const path = Astro.url.pathname;
 const rel = relPrefix(path);
+/* The build year, so the line never goes stale. */
+const year = new Date().getFullYear();
 
-/* One footer sitewide, so the bridge line points wherever the reader is not.
-   On a Live Band page it points home to the LWS blog; everywhere else it
-   points musicians at theirs. Jon 2026-09-15. */
-const onBand = path.includes("/live-band-web-studios");
+/* Live Band pages have their own footer since 2026-12-30 (BandFooter.astro),
+   so this one never renders there and the bridge line always points
+   musicians at their blog. */
 
 /* /ai/start hides the newsletter box: on a page whose whole job is one form,
    a second email field reads as the thing to fill in. Jon 2026-10-12. */
@@ -206,7 +207,7 @@ const cols: { h: string; href?: string; links: string[][] }[] = [
 
     <div class="foot-bottom">
       <div class="foot-legal">
-        <p>© 2026 Live Web Studios · Powered by: <a href="https://livewebstudios.com" target="_blank" rel="noopener">Live Web Studios</a> · <a href={`${rel}privacy.html`}>Privacy</a> · <a href={`${rel}terms.html`}>Terms</a></p>
+        <p>© {year} Live Web Studios · Powered by: <a href="https://livewebstudios.com" target="_blank" rel="noopener">Live Web Studios</a> · <a href={`${rel}privacy.html`}>Privacy</a> · <a href={`${rel}terms.html`}>Terms</a></p>
         <p class="foot-agent">No AI agent was harmed in the creation of this website.</p>
       </div>
       <a
@@ -218,22 +219,12 @@ const cols: { h: string; href?: string; links: string[][] }[] = [
       </a>
     </div>
 
-    {onBand ? (
-      <p class="footer-bridge footer-bridge--lbws">
-        Run a business offstage?{" "}
-        <a href={`${rel}blog.html`}>
-          The Live Web Studios blog covers websites and AI for small businesses
-          <Arrow dir="out" />
-        </a>
-      </p>
-    ) : (
-      <p class="footer-bridge">
-        <a href={`${rel}live-band-web-studios/blog.html`}>
-          Musicians: the Live Band Web Studios blog
-          <Arrow dir="out" />
-        </a>
-      </p>
-    )}
+    <p class="footer-bridge">
+      <a href={`${rel}live-band-web-studios/blog.html`}>
+        Musicians: the Live Band Web Studios blog
+        <Arrow dir="out" />
+      </a>
+    </p>
   </div>
 </footer>
 

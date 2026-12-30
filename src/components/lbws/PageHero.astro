@@ -7,14 +7,18 @@
  *
  * Jon 2026-11-16: it carries the studio ticker on its bottom edge like every
  * other hero, and fills the first screen so the ticker sits at the foot of it.
+ *
+ * Jon 2026-12-30: `short` drops that full-screen height to a band, so the
+ * page's real content (the contact form, the portfolio screenshots) shows on
+ * the first screen. Pricing, Forms and Personal Sites stay full height.
  */
 import HoldButton from "./HoldButton.astro";
 import Led from "./Led.astro";
 import Marquee from "../Marquee.astro";
-interface Props { eyebrow: string; sub?: string }
-const { eyebrow, sub } = Astro.props;
+interface Props { eyebrow: string; sub?: string; short?: boolean }
+const { eyebrow, sub, short = false } = Astro.props;
 ---
-<section class="lb-hero lb-hero--page" aria-labelledby="lb-page-h1">
+<section class:list={["lb-hero", "lb-hero--page", short && "lb-hero--short"]} aria-labelledby="lb-page-h1">
   <div class="lb-hero__media" aria-hidden="true"><slot name="media" /></div>
   <div class="lb-hero__beams" aria-hidden="true"><i></i><i></i></div>
   <div class="lb-hero__overlay" aria-hidden="true"></div>

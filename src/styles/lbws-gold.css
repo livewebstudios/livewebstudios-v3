@@ -7,7 +7,10 @@
    ========================================================= */
 
 /* ---------- 1. TOKENS ---------- */
-.lbws-gold {
+/* .lb-foot is the band footer (BandFooter.astro, Jon 2026-12-30). It sits
+   outside <main>, so it takes the tokens here and none of the base rules
+   below: the same footer on a full Gold Rack page and on a palette page. */
+.lbws-gold, .lb-foot {
   --lb-ink: #0e0c0a; --lb-charcoal: #1a1714; --lb-graphite: #262220;
   --lb-walnut: #4a2e1e; --lb-walnut-dark: #33200f; --lb-walnut-mid: #5a3824; --lb-wood-sheen: #ffdcb4;
   --lb-brass: #c9a45c; --lb-brass-bright: #e6c47a; --lb-brass-dark: #8f7238; --lb-brass-mid: #a8863f;
@@ -49,7 +52,8 @@
   --lb-shadow-panel: 0 24px 48px -24px #000000d9;
   --lb-shadow-panel-hover: 0 32px 56px -24px #000000f2;
   --lb-shadow-inset: inset 0 0 0 1px var(--lb-hairline);
-
+}
+.lbws-gold {
   background: var(--lb-ink); color: var(--lb-cream);
   font-family: var(--lb-font-display); font-size: var(--lb-fs-body); line-height: 1.6;
   -webkit-font-smoothing: antialiased; position: relative; isolation: isolate; overflow-x: clip;
@@ -531,6 +535,10 @@
 .lb-hero:has(> .marquee) { padding-bottom: var(--ticker-h, 46px); }
 .lb-hero--page:has(> .marquee) { min-height: max(calc(100svh - var(--strip-h, 38px) - var(--nav-h, 84px)), 26rem); }
 .lb-hero:has(> .marquee) > .lb-hold { bottom: calc(var(--ticker-h, 46px) + var(--lb-s-4)); }
+/* Short sub-page hero (Jon 2026-12-30, PageHero `short`): a band, not a full
+   screen, so the form or the screenshots under it show without scrolling. */
+.lb-hero--page.lb-hero--short:has(> .marquee) { min-height: clamp(20rem, 42vh, 28rem); }
+.lb-hero--page.lb-hero--short .lb-hero__content { padding-block: var(--lb-s-10) var(--lb-s-8); }
 
 /* The band art in images/band/ is shot deliberately near-black in amber
    stage light; the pre-Gold-Rack cards lifted it the same way. Brightness

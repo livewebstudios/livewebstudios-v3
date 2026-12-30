@@ -1259,9 +1259,8 @@ a:hover > .arrow--down,a:hover .arrow--down{transform:translateY(3px)}
 }
 
 /* ---- Footer bridge line ----
-   One shared <Footer>, so the line points wherever the reader is not: on an
-   LBWS page it points home to the LWS blog, everywhere else it points at the
-   musician blog. */
+   Points musicians at the Live Band blog. Live Band pages have their own
+   footer (BandFooter.astro), so the line never shows there. */
 .footer-bridge{
   margin-top:1.4rem;
   text-align:left;
@@ -1273,4 +1272,3 @@ a:hover > .arrow--down,a:hover .arrow--down{transform:translateY(3px)}
   color:var(--cyan-soft);
 }
 .footer-bridge a:hover{color:#fff}
-.footer-bridge--lbws a{color:var(--amber)}

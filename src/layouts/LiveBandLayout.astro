@@ -1,13 +1,14 @@
 ---
 /**
  * LiveBandLayout: the Gold Rack wrapper for the Live Band Web Studios pages
- * (2026-11-15). Wraps Base, keeps the frozen chrome (Nav with its band sub-nav,
- * Footer) exactly as every other page has it, and puts the page content inside
- * <main class="lbws-gold">, the one class every Gold Rack style is scoped to.
+ * (2026-11-15). Wraps Base, keeps the Nav with its band sub-nav, and puts the
+ * page content inside <main class="lbws-gold">, the one class every Gold Rack
+ * style is scoped to. The footer is the band's own (BandFooter, Jon
+ * 2026-12-30): a band page no longer ends in the Live Web Studios footer.
  *
  * Fonts and lbws-gold.css are imported here and nowhere else, so pages outside
  * Live Band never load them. Headings use Plus Jakarta Sans 300, labels IBM
- * Plex Mono; the header, sub-nav and footer keep Geist from Base.
+ * Plex Mono; the header and sub-nav keep Geist from Base.
  */
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/ibm-plex-mono/400.css";
@@ -16,7 +17,7 @@ import "../styles/lbws-gold.css";
 import jakartaWoff2 from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url";
 import Base from "./Base.astro";
 import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import BandFooter from "../components/lbws/BandFooter.astro";
 import Haze from "../components/lbws/Haze.astro";
 import ScrollFader from "../components/lbws/ScrollFader.astro";
 
@@ -54,7 +55,7 @@ const { mainClass, palette = false, ...baseProps } = Astro.props;
     <slot />
   </main>
 
-  <Footer />
+  <BandFooter />
 
   <script>
     import "../scripts/lbws-motion.js";

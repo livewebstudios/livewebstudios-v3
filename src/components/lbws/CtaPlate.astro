@@ -5,20 +5,24 @@
  * while the five knobs turn up in sequence.
  *
  * `gold` is the phrase at the end of the title that gets the gold gradient.
+ * `href` is where the button goes: the gold contact page unless a page says
+ * otherwise (Jon 2026-12-30). Pass it already resolved for the page.
  */
 import Plate from "./Plate.astro";
 import VuPair from "./VuPair.astro";
 import Knob from "./Knob.astro";
 import Led from "./Led.astro";
 import { relPrefix } from "../../lib/relPrefix";
-interface Props { title?: string; gold?: string; line?: string; button?: string }
+interface Props { title?: string; gold?: string; line?: string; button?: string; href?: string }
 const {
   title = "Ready to Stop Sending People to Your Facebook Page?",
   gold = "Facebook Page?",
   line = "Let's build the site your live show actually deserves.",
   button = "Get in Touch",
+  href,
 } = Astro.props;
 const rel = relPrefix(Astro.url.pathname);
+const to = href ?? `${rel}live-band-web-studios/contact.html`;
 const lead = title.endsWith(gold) ? title.slice(0, -gold.length) : title;
 const goldPart = title.endsWith(gold) ? gold : "";
 const knobs = [
@@ -37,7 +41,7 @@ const knobs = [
       <span class="lb-eyebrow lb-mono"><Led color="red" />THE LINE IS OPEN</span>
       <h2 class="lb-cta__title" id="lb-cta-h">{lead}{goldPart && <span class="lb-gold">{goldPart}</span>}</h2>
       <a class="lb-cta__phone" href="tel:7328019611">732.801.9611</a>
-      <a class="lb-btn lb-btn--primary lb-btn--lg" href={`${rel}contact.html`} data-meter-cta="all" data-knob-trigger>{button}</a>
+      <a class="lb-btn lb-btn--primary lb-btn--lg" href={to} data-meter-cta="all" data-knob-trigger>{button}</a>
       <p class="lb-cta__policy">{line}</p>
       <ul role="list" class="lb-strip lb-mono lb-mono--sm" aria-hidden="true">
         {knobs.map((k) => (

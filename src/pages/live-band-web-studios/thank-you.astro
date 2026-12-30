@@ -1,0 +1,41 @@
+---
+/**
+ * /live-band-web-studios/thank-you: where the gold contact form lands
+ * (Jon 2026-12-30). noindex, and astro.config's /thank-you filter keeps it out
+ * of the sitemap.
+ */
+import LiveBandLayout from "../../layouts/LiveBandLayout.astro";
+import PhotoBg from "../../components/PhotoBg.astro";
+import PageHero from "../../components/lbws/PageHero.astro";
+import { relPrefix } from "../../lib/relPrefix";
+
+const rel = relPrefix(Astro.url.pathname);
+---
+
+<LiveBandLayout
+  title="Thank You | Live Band Web Studios"
+  description="Message received. Jon usually replies the same day."
+  canonical="https://livewebstudios.com/live-band-web-studios/thank-you"
+  noindex={true}
+  preloadHero="lbws_bluestage.jpg"
+>
+  <PageHero eyebrow="MESSAGE SENT" sub="Jon usually replies the same day. If you left a number, expect a call or a text.">
+    <PhotoBg slot="media" src="lbws_bluestage.jpg" scrim="hero" alt="An empty concert stage under teal spotlights and haze: a grand piano, a drum kit on a riser, three electric guitars on stands, and a wall of amplifiers and road cases." />
+    Got <span class="lb-gold">It.</span>
+    <div slot="after" class="lb-ty" data-hero-in>
+      <div class="lb-ty__btns">
+        <a class="lb-btn lb-btn--primary" href="portfolio.html">See the Work</a>
+        <a class="lb-btn lb-btn--ghost" href={`${rel}live-band-web-studios.html`}>Back to Live Band</a>
+      </div>
+      <p class="lb-ty__call">Need something today? Call <a href="tel:7328019611">732.801.9611</a>.</p>
+    </div>
+  </PageHero>
+</LiveBandLayout>
+
+<style>
+  .lb-ty { display: grid; gap: var(--lb-s-5); }
+  .lb-ty__btns { display: flex; flex-wrap: wrap; gap: var(--lb-s-3); }
+  .lb-ty__call { color: var(--lb-parchment); }
+  .lb-ty__call a { color: var(--lb-brass); text-underline-offset: 0.25em; }
+  .lb-ty__call a:hover { color: var(--lb-brass-bright); }
+</style>

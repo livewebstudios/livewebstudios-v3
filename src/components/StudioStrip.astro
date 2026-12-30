@@ -14,6 +14,12 @@
  * the panel is not offered: the row scrolls sideways there, and the same
  * links sit in the boxed group at the foot of the mobile sheet instead.
  *
+ * Live Band pages are the exception (Jon 2026-12-30): the five tabs collapse
+ * to one quiet line, "A Live Web Studios studio", with the same caret and the
+ * same parent panel. A band or an agent in the gold room is not offered four
+ * other studios; the way back to the parent is still one step. Same height,
+ * still sticky, so --strip-h and the nav under it do not move.
+ *
  * Rendered by Nav.astro, so a page that has the nav has the strip.
  */
 import { studios, studioFromPath, lwsLinks, link } from "../lib/studios";
@@ -37,6 +43,25 @@ const panelLinks = [{ label: "Home", href: "index.html" }, ...lwsLinks];
 
 <div class="strip" data-strip data-studio={current}>
   <div class="strip-in">
+    {current === "band" ? (
+      <nav class="strip-tabs" aria-label="Parent studio">
+        <span class="strip-parent strip-parent--quiet" data-strip-dd>
+          <a class="strip-tab strip-tab--lws" href={link(rel, "index.html")}>A Live Web Studios studio</a>
+          <button
+            type="button"
+            class="strip-caret"
+            aria-label="Open Live Web Studios menu"
+            aria-expanded="false"
+            aria-controls="strip-lws-panel"
+          ><span aria-hidden="true">↓</span></button>
+          <span class="strip-panel" id="strip-lws-panel">
+            {panelLinks.map((l) => (
+              <a href={link(rel, l.href)}>{l.label} <span aria-hidden="true">→</span></a>
+            ))}
+          </span>
+        </span>
+      </nav>
+    ) : (
     <nav class="strip-tabs" aria-label="Studios">
       {studios.map((s) => {
         const isCurrent = s.key === current;
@@ -69,6 +94,7 @@ const panelLinks = [{ label: "Home", href: "index.html" }, ...lwsLinks];
         ) : tab;
       })}
     </nav>
+    )}
   </div>
 </div>
 
@@ -275,6 +301,23 @@ const panelLinks = [{ label: "Home", href: "index.html" }, ...lwsLinks];
   }
   .strip-panel a span {
     color: var(--cyan-soft);
+  }
+
+  /* ---- Live Band pages: one quiet line, no tabs ---- */
+  .strip-parent--quiet .strip-tab {
+    font-weight: 500;
+  }
+  .strip-parent--quiet .strip-tab::before {
+    width: 6px;
+    height: 6px;
+  }
+  /* Hover brightens the words and nothing else: no fill, no underline. */
+  .strip-parent--quiet:hover .strip-tab,
+  .strip-parent--quiet:hover .strip-caret,
+  .strip-parent--quiet.is-open .strip-tab,
+  .strip-parent--quiet.is-open .strip-caret,
+  .strip-parent--quiet .strip-tab:hover {
+    background: none;
   }
 
   @media (max-width: 980px) {

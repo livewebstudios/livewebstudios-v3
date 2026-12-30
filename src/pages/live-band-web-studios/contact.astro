@@ -1,0 +1,205 @@
+---
+/**
+ * /live-band-web-studios/contact: the gold contact page (Jon 2026-12-30).
+ * Every call to action under /live-band-web-studios/ lands here, so a band or
+ * an agent never leaves the gold room for the blue Live Web Studios form.
+ *
+ * Same Formspree endpoint as /contact (mbdqyrwg), same honeypot and the same
+ * _next rewrite, so there is nothing new to set up. The subject line and the
+ * hidden `source` field mark it as a band enquiry.
+ *
+ * ?type=agency preselects the agency option; ?tier=basic or ?tier=pro (the two
+ * pricing buttons) fills the hidden tier field and shows one line over the
+ * form. Both read from fixed maps: nothing from the address bar is ever
+ * written to the page as it came in.
+ */
+import LiveBandLayout from "../../layouts/LiveBandLayout.astro";
+import PhotoBg from "../../components/PhotoBg.astro";
+import PageHero from "../../components/lbws/PageHero.astro";
+import Plate from "../../components/lbws/Plate.astro";
+import Nameplate from "../../components/lbws/Nameplate.astro";
+import Led from "../../components/lbws/Led.astro";
+---
+
+<LiveBandLayout
+  title="Contact | Live Band Web Studios"
+  description="Talk to Jon Wolf about a website for your band, your own name or your roster. A touring keyboard player who builds the sites himself."
+  canonical="https://livewebstudios.com/live-band-web-studios/contact"
+  ogImage="images/og-live-band.jpg"
+  preloadHero="lbws_booking-phone-roadcase.jpg"
+>
+  <PageHero short eyebrow="THE LINE IS OPEN" sub="You get Jon. A touring keyboard player who builds the sites himself.">
+    <PhotoBg slot="media" src="lbws_booking-phone-roadcase.jpg" scrim="hero" position="60% 62%" alt="A black telephone handset lying off the hook on a road case, lit by one amber desk lamp in a dark backstage room." />
+    Let's <span class="lb-gold">Talk.</span>
+  </PageHero>
+
+  <section class="lb-section lb-contact-sec" aria-label="Contact form">
+    <div class="lb-container lb-contact">
+      <Plate variant="raised" class="lb-contact__form" data-reveal>
+        <p class="lb-contact__tier lb-mono lb-mono--sm" id="lb-tier-note" hidden><Led /><span>You're asking about: <span data-tier-name></span>.</span></p>
+
+        <form id="lb-contact-form" action="https://formspree.io/f/mbdqyrwg" method="POST">
+          {/* Formspree redirects from its own server, so _next has to be an
+              absolute URL. The script at the foot of the page rewrites it to
+              whatever host this page is served from, so a test on localhost or
+              a deploy preview comes back there. The literal is the no-JS
+              fallback. Same pattern as /contact. */}
+          <input type="hidden" name="_next" value="https://livewebstudios.com/live-band-web-studios/thank-you.html" />
+          <input type="hidden" name="_subject" value="New LBWS Inquiry" />
+          <input type="hidden" name="source" value="live-band" />
+          <input type="hidden" name="tier" id="lb-tier" value="" />
+          <!-- Honeypot: real users never see or fill this -->
+          <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <div class="lb-form-row">
+            <div class="lb-field">
+              <label for="lb-name">Name</label>
+              <input type="text" id="lb-name" name="name" autocomplete="name" required />
+            </div>
+            <div class="lb-field">
+              <label for="lb-band">Band or agency</label>
+              <input type="text" id="lb-band" name="band" autocomplete="organization" />
+            </div>
+          </div>
+
+          <div class="lb-form-row">
+            <div class="lb-field">
+              <label for="lb-email">Email</label>
+              <input type="email" id="lb-email" name="email" autocomplete="email" required />
+            </div>
+            <div class="lb-field">
+              <label for="lb-phone">Phone <span class="lb-field__opt">(optional)</span></label>
+              <input type="tel" id="lb-phone" name="phone" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="lb-field">
+            <label for="lb-type">I'm with</label>
+            <select id="lb-type" name="type">
+              <option selected>A band</option>
+              <option>A solo musician</option>
+              <option>An agency or management</option>
+            </select>
+          </div>
+
+          <div class="lb-field">
+            <label for="lb-site">Current site or Facebook page <span class="lb-field__opt">(optional)</span></label>
+            <input type="text" id="lb-site" name="current_site" autocomplete="off" inputmode="url" autocapitalize="none" spellcheck="false" />
+          </div>
+
+          <div class="lb-field">
+            <label for="lb-agent">Who books you? <span class="lb-field__opt">(optional)</span></label>
+            <input type="text" id="lb-agent" name="agent" autocomplete="off" aria-describedby="lb-agent-help" />
+            <p class="lb-field__help" id="lb-agent-help">If you have an agent or agency, name them here.</p>
+          </div>
+
+          <div class="lb-field">
+            <label for="lb-message">What's going on with the site?</label>
+            <textarea id="lb-message" name="message" required></textarea>
+          </div>
+
+          <button type="submit" class="lb-btn lb-btn--primary lb-btn--lg">Send It</button>
+        </form>
+      </Plate>
+
+      <Plate variant="walnut" as="aside" class="lb-contact__aside" data-reveal>
+        <Nameplate>DIRECT LINE</Nameplate>
+        <h2>Talk to Jon.</h2>
+        <p>You work with the guy who builds it. No account managers. No phone trees.</p>
+        <a class="lb-contact__phone" href="tel:7328019611">732.801.9611</a>
+        <a class="lb-textlink lb-contact__mail" href="mailto:jonwolf@livewebstudios.com">jonwolf@livewebstudios.com</a>
+      </Plate>
+    </div>
+  </section>
+
+  <script>
+    /* Only values from these two maps are ever written, whatever is in the
+       address bar. */
+    const TYPES: Record<string, string> = {
+      agency: "An agency or management",
+    };
+    const TIERS: Record<string, string> = {
+      basic: "Bar Band Special",
+      pro: "Pro Acts & Bands",
+    };
+    const params = new URLSearchParams(window.location.search);
+
+    const type = TYPES[params.get("type") ?? ""];
+    const select = document.getElementById("lb-type");
+    if (type && select instanceof HTMLSelectElement) {
+      const match = Array.from(select.options).find((o) => o.text === type);
+      if (match) select.value = match.value || match.text;
+    }
+
+    const tier = TIERS[params.get("tier") ?? ""];
+    const hidden = document.getElementById("lb-tier");
+    const note = document.getElementById("lb-tier-note");
+    if (tier && hidden instanceof HTMLInputElement) {
+      hidden.value = tier;
+      const name = note?.querySelector("[data-tier-name]");
+      if (note && name) {
+        name.textContent = tier;
+        note.hidden = false;
+      }
+    }
+  </script>
+
+  {/* Point the Formspree return at this host, not a hardcoded domain. The
+      thank-you page is a sibling of this one. */}
+  <script is:inline>
+    (function () {
+      var f = document.getElementById("lb-contact-form");
+      if (!f) return;
+      var n = f.querySelector('input[name="_next"]');
+      if (!n) return;
+      try {
+        var base = window.location.href.split("#")[0].split("?")[0].replace(/\/+$/, "");
+        n.value = new URL("thank-you.html", base).href;
+      } catch (e) {
+        /* Leave the built-in fallback in place. */
+      }
+    })();
+  </script>
+</LiveBandLayout>
+
+<style>
+  .lb-contact-sec { padding-top: calc(var(--lb-section-y) * 0.6); }
+  .lb-contact { display: grid; gap: var(--lb-s-8); align-items: start; }
+  @media (min-width: 960px) { .lb-contact { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--lb-s-10); } }
+
+  .lb-contact :global(.lb-contact__form) { padding: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); }
+  .lb-contact__tier { display: flex; align-items: center; gap: var(--lb-s-3); max-width: none; margin-bottom: var(--lb-s-6); padding-bottom: var(--lb-s-5);
+    color: var(--lb-brass-bright); border-bottom: 1px solid var(--lb-hairline-soft); }
+  .lb-contact__tier[hidden] { display: none; }
+
+  .lb-form-row { display: grid; gap: 0 var(--lb-s-5); }
+  @media (min-width: 640px) { .lb-form-row { grid-template-columns: 1fr 1fr; } }
+  .lb-field { display: grid; gap: var(--lb-s-2); margin-bottom: var(--lb-s-5); }
+  .lb-field label { color: var(--lb-parchment); font: 500 var(--lb-fs-mono-sm) / 1.4 var(--lb-font-mono); letter-spacing: var(--lb-tracking-mono); text-transform: uppercase; }
+  .lb-field__opt { color: var(--lb-steel); text-transform: none; letter-spacing: 0.04em; }
+  .lb-field__help { color: var(--lb-steel); font-size: 0.875rem; line-height: 1.4; }
+  .lb-field :is(input, select, textarea) {
+    width: 100%; min-height: 48px; padding: 0.7rem 0.9rem; border-radius: var(--lb-r-2);
+    background: var(--lb-well); color: var(--lb-cream); border: 1px solid var(--lb-hairline);
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--lb-black) 80%, transparent);
+    font: 400 1rem / 1.4 var(--lb-font-display);
+    transition: border-color var(--lb-t-base) var(--lb-ease), box-shadow var(--lb-t-base) var(--lb-ease);
+  }
+  .lb-field textarea { min-height: 9.5rem; resize: vertical; }
+  .lb-field select { appearance: none; cursor: pointer; color-scheme: dark; padding-right: 2.5rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--lb-brass) 50%), linear-gradient(135deg, var(--lb-brass) 50%, transparent 50%);
+    background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; }
+  .lb-field select option { background: var(--lb-charcoal); color: var(--lb-cream); }
+  .lb-field :is(input, select, textarea):hover { border-color: var(--lb-steel); }
+  .lb-field :is(input, select, textarea):focus-visible { outline: 2px solid var(--lb-amber); outline-offset: 2px; border-color: var(--lb-brass); }
+  form .lb-btn { border: 1px solid var(--lb-brass-dark); margin-top: var(--lb-s-2); }
+  @media (max-width: 639px) { form .lb-btn { width: 100%; } }
+
+  .lb-contact :global(.lb-contact__aside) { display: grid; gap: var(--lb-s-4); justify-items: start; padding: clamp(2rem, 1.4rem + 2vw, 3rem) clamp(1.5rem, 1rem + 2vw, 2.5rem); }
+  .lb-contact :global(.lb-contact__aside) h2 { font-size: var(--lb-fs-h3); }
+  .lb-contact :global(.lb-contact__aside) p { color: var(--lb-parchment); }
+  .lb-contact__phone { display: inline-flex; align-items: center; min-height: 44px; color: var(--lb-brass); text-decoration: none;
+    font: 500 clamp(1.5rem, 1.2rem + 1.2vw, 2rem) / 1 var(--lb-font-mono); letter-spacing: 0.08em; transition: color var(--lb-t-base) var(--lb-ease); }
+  .lb-contact__phone:hover { color: var(--lb-brass-bright); }
+  .lb-contact__mail { text-transform: none; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+</style>
