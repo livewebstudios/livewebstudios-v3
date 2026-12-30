@@ -14,10 +14,11 @@
  * the panel is not offered: the row scrolls sideways there, and the same
  * links sit in the boxed group at the foot of the mobile sheet instead.
  *
- * Live Band pages are the exception (Jon 2026-12-30): the five tabs collapse
- * to one quiet line, "A Live Web Studios studio", with the same caret and the
- * same parent panel. A band or an agent in the gold room is not offered four
- * other studios; the way back to the parent is still one step. Same height,
+ * Live Band pages are the exception (Jon 2026-12-30): in place of the five
+ * tabs, "Part of" and the Live Web Studios logo, with the same caret and the
+ * same parent panel, and "Building websites since 2004" at the right on
+ * desktop. A band or an agent in the gold room is not offered four other
+ * studios, but the parent brand stays in view and one step away. Same height,
  * still sticky, so --strip-h and the nav under it do not move.
  *
  * Rendered by Nav.astro, so a page that has the nav has the strip.
@@ -44,9 +45,20 @@ const panelLinks = [{ label: "Home", href: "index.html" }, ...lwsLinks];
 <div class="strip" data-strip data-studio={current}>
   <div class="strip-in">
     {current === "band" ? (
+      <>
       <nav class="strip-tabs" aria-label="Parent studio">
         <span class="strip-parent strip-parent--quiet" data-strip-dd>
-          <a class="strip-tab strip-tab--lws" href={link(rel, "index.html")}>A Live Web Studios studio</a>
+          <a class="strip-tab strip-tab--lws" href={link(rel, "index.html")}>
+            <span class="strip-partof">Part of</span>
+            <img
+              class="strip-logo"
+              src={`${rel}images/logoRGB.png`}
+              alt="Live Web Studios"
+              width="800"
+              height="245"
+              decoding="async"
+            />
+          </a>
           <button
             type="button"
             class="strip-caret"
@@ -61,6 +73,8 @@ const panelLinks = [{ label: "Home", href: "index.html" }, ...lwsLinks];
           </span>
         </span>
       </nav>
+      <span class="strip-since">Building websites since 2004</span>
+      </>
     ) : (
     <nav class="strip-tabs" aria-label="Studios">
       {studios.map((s) => {
@@ -303,13 +317,31 @@ const panelLinks = [{ label: "Home", href: "index.html" }, ...lwsLinks];
     color: var(--cyan-soft);
   }
 
-  /* ---- Live Band pages: one quiet line, no tabs ---- */
+  /* ---- Live Band pages: the parent logo and one line, no tabs ---- */
   .strip-parent--quiet .strip-tab {
     font-weight: 500;
   }
+  /* The logo stands in for the dot. */
   .strip-parent--quiet .strip-tab::before {
-    width: 6px;
-    height: 6px;
+    content: none;
+  }
+  .strip-logo {
+    height: 26px;
+    width: auto;
+    /* logoRGB.png has a solid black ground, a shade off the strip's #030509.
+       Screen drops the black so no box shows. */
+    mix-blend-mode: screen;
+  }
+  .strip-since {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    color: #a9b5c4;
+    white-space: nowrap;
   }
   /* Hover brightens the words and nothing else: no fill, no underline. */
   .strip-parent--quiet:hover .strip-tab,
@@ -357,6 +389,12 @@ const panelLinks = [{ label: "Home", href: "index.html" }, ...lwsLinks];
     }
     .strip-caret,
     .strip-panel {
+      display: none;
+    }
+    .strip-logo {
+      height: 28px;
+    }
+    .strip-since {
       display: none;
     }
   }
