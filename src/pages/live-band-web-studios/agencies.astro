@@ -56,7 +56,8 @@ const steps = [
   />
 
   <!-- THE PROBLEM -->
-  <section class="lb-section lb-section--tight" aria-labelledby="problem-h">
+  <section class="lb-section lb-section--tight has-videobg lb-agband lb-agband--wall" aria-labelledby="problem-h">
+    <PhotoBg src="lbws_gig-wall.jpg" position="70% 50%" scrim="default" lazy />
     <div class="lb-container">
       <SectionHead nameplate="WHAT THE BUYER SEES" id="problem-h" class="lb-ag-problem">
         Twenty Acts. Twenty Different Websites.
@@ -69,7 +70,8 @@ const steps = [
   </section>
 
   <!-- WHAT EVERY ACT GETS -->
-  <section class="lb-section lb-section--tight" aria-labelledby="gets-h">
+  <section class="lb-section lb-section--tight has-videobg lb-agband lb-agband--epk" aria-labelledby="gets-h">
+    <PhotoBg src="band/epk-tech-rider.jpg" position="50% 40%" scrim="default" lazy />
     <div class="lb-container">
       <SectionHead nameplate="ON EVERY BUILD" id="gets-h">What Every Act Gets</SectionHead>
       <ul role="list" class="lb-grid-2">
@@ -79,7 +81,8 @@ const steps = [
   </section>
 
   <!-- HOW IT WORKS WITH A ROSTER -->
-  <section class="lb-section lb-section--tight" aria-labelledby="roster-h">
+  <section class="lb-section lb-section--tight has-videobg lb-agband lb-agband--links" aria-labelledby="roster-h">
+    <PhotoBg src="band/personal-site-laptop.jpg" position="50% 40%" scrim="default" lazy />
     <div class="lb-container">
       <SectionHead nameplate="THE PROCESS" id="roster-h">How It Works With a Roster</SectionHead>
       <ol role="list" class="lb-grid-3 lb-ag-steps">
@@ -89,7 +92,8 @@ const steps = [
   </section>
 
   <!-- WHO BUILDS IT -->
-  <section class="lb-section lb-section--tight" aria-labelledby="who-h">
+  <section class="lb-section lb-section--tight has-videobg lb-agband lb-agband--stage" aria-labelledby="who-h">
+    <PhotoBg src="lbws_bluestage.jpg" position="50% 60%" scrim="default" lazy />
     <div class="lb-container">
       <OwnerPanel>
         <Nameplate>WHO YOU'RE DEALING WITH</Nameplate>
@@ -106,7 +110,8 @@ const steps = [
   </section>
 
   <!-- AGENT RATE -->
-  <section class="lb-section lb-section--tight" aria-labelledby="rate-h">
+  <section class="lb-section lb-section--tight has-videobg lb-agband lb-agband--lights" aria-labelledby="rate-h">
+    <PhotoBg src="band/step-the-launch.jpg" position="50% 30%" scrim="default" lazy />
     <div class="lb-container">
       {/* AGENT-RATE (Jon 2026-12-30). Written as Jon said it. No dollar figures on
           this page: prices live on the pricing page only. Scope (build fee, yearly,
@@ -131,6 +136,26 @@ const steps = [
 
 <style>
   .lb-section--tight { padding-block: calc(var(--lb-section-y) * 0.5); }
+  /* Photo bands (Jon 2026-12-30: the sections under the work strip read too
+     dark). One decorative still per section. The art is masked, not tinted, so
+     it melts into the page ground at the edges and no two bands meet on a hard
+     line. Copy sits left, so the art is held to the right on a wide screen,
+     which also keeps the 1000px files near their own size. */
+  .lb-agband > .lb-container { position: relative; z-index: 1; }
+  .lb-agband :global(.photobg) {
+    mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  }
+  .lb-agband :global(.videobg__scrim) { background: rgb(5 7 11 / .62); }
+  .lb-agband--wall { min-height: clamp(24rem, 38vw, 34rem); display: grid; align-items: center; }
+  @media (min-width: 901px) {
+    .lb-agband :global(.photobg__img) {
+      left: auto; right: 0; width: 72%;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+    }
+    .lb-agband :global(.videobg__scrim) { background: rgb(5 7 11 / .15); }
+    /* Plates cover the middle of these two, so the art runs edge to edge. */
+    .lb-agband:is(.lb-agband--stage, .lb-agband--lights) :global(.photobg__img) { width: 100%; mask-image: none; }
+  }
   /* The problem block is copy only, so its head carries no bottom gap. */
   :global(.lb-ag-problem) { margin-bottom: 0; }
   .lb-ag-steps { margin: 0; padding: 0; list-style: none; }
