@@ -20,7 +20,7 @@ export const BAND_SEO = [
   {
     art: "seo-blog-articles.jpg",
     alt: "A stack of printed pages and a notebook on a road case under a work lamp",
-    title: "Blog Articles Engines Love",
-    body: "Fresh articles every month, show recaps, new markets, gear talk, the steady, keyword-rich content search engines reward with higher rankings.",
+    title: "A Page for Every Big Show",
+    body: "A new market or a festival slot gets its own page, with your name, the venue and the city on it. That's what search engines have to work with when somebody looks you up there.",
   },
 ];

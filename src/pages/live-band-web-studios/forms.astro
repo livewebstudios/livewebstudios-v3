@@ -4,7 +4,7 @@
  *
  * Gold Rack redesign (2026-11-15): four numbered icon MiniCards in a
  * two-column grid, the "goes to Jon" note on a small plate with an amber LED,
- * then the shared SEO rack and closing CTA plate. Copy and links unchanged.
+ * then the closing CTA plate (the SEO rack left on 2026-12-30). Copy and links unchanged.
  */
 import LiveBandLayout from "../../layouts/LiveBandLayout.astro";
 import PhotoBg from "../../components/PhotoBg.astro";
@@ -12,7 +12,6 @@ import PageHero from "../../components/lbws/PageHero.astro";
 import MiniCard from "../../components/lbws/MiniCard.astro";
 import Plate from "../../components/lbws/Plate.astro";
 import Led from "../../components/lbws/Led.astro";
-import SeoRack from "../../components/lbws/SeoRack.astro";
 import CtaPlate from "../../components/lbws/CtaPlate.astro";
 
 // Form cards: hub links to the four form pages (em dashes converted).
@@ -90,8 +89,6 @@ const forms = [
       </Plate>
     </div>
   </section>
-
-  <SeoRack lede="Getting you found is a core part of what we do, every site is engineered to rank, and we keep working it after launch." />
 
   <CtaPlate />
 </LiveBandLayout>

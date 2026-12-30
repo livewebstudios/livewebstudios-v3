@@ -1,0 +1,141 @@
+---
+/**
+ * /live-band-web-studios/agencies: the page for booking agencies and
+ * management (Jon 2026-12-30). Agencies told Jon they had trouble finding the
+ * band sites, so the work sits directly under the hero.
+ *
+ * Copy is final, pending Jon's read: do not reword it. No prices anywhere on
+ * this page; prices live on the pricing page only. No SeoRack.
+ */
+import LiveBandLayout from "../../layouts/LiveBandLayout.astro";
+import PhotoBg from "../../components/PhotoBg.astro";
+import PageHero from "../../components/lbws/PageHero.astro";
+import WorkStrip from "../../components/lbws/WorkStrip.astro";
+import SectionHead from "../../components/lbws/SectionHead.astro";
+import MiniCard from "../../components/lbws/MiniCard.astro";
+import OwnerPanel from "../../components/lbws/OwnerPanel.astro";
+import KnobRow from "../../components/lbws/KnobRow.astro";
+import Nameplate from "../../components/lbws/Nameplate.astro";
+import Plate from "../../components/lbws/Plate.astro";
+import Led from "../../components/lbws/Led.astro";
+import CtaPlate from "../../components/lbws/CtaPlate.astro";
+
+const gets = [
+  { icon: "doc" as const, title: "The EPK on One Link", line: "Bio, tech rider, stage plot, input list and booking contact on one page. Forward it to a buyer and you're done." },
+  { icon: "pen" as const, title: "Gig Dates the Band Updates", line: "From a phone, without calling Jon. The calendar a buyer checks is the current one." },
+  { icon: "search" as const, title: "Found by Name and Town", line: "Built so the band comes up when someone searches the act and the city it's playing." },
+  { icon: "screen" as const, title: "Custom Landing Pages", line: "A page for a big show, a festival slot or a new market. Something to post and send to the venue." },
+];
+
+const steps = [
+  { icon: "phone" as const, title: "Send Jon the Acts", line: "One act or the whole roster. Start with the sites that are costing you gigs." },
+  { icon: "person" as const, title: "Jon Talks to the Band", line: "The band is the client. You're not stuck in the middle of photo approvals." },
+  { icon: "doc" as const, title: "You Get the Links", line: "A staging link while it's being built. The EPK link the day it goes live." },
+];
+---
+
+<LiveBandLayout
+  title="Band Websites for Booking Agencies & Management | Live Band Web Studios"
+  description="Custom websites and EPK pages for the acts on your roster. One link a talent buyer can open. Built by a touring musician."
+  canonical="https://livewebstudios.com/live-band-web-studios/agencies"
+  ogImage="images/og-live-band.jpg"
+  preloadHero="lbws_band-silhouette-stage.jpg"
+>
+  <PageHero short eyebrow="FOR AGENCIES & MANAGEMENT" sub="A talent buyer opens three of your acts before calling you. These are the sites that hold up when they do.">
+    <PhotoBg slot="media" src="lbws_band-silhouette-stage.jpg" scrim="hero" position="50% 55%" alt="A four-piece band in silhouette on a dark stage, backlit by amber light through haze: two guitarists, a drummer and a bass player." />
+    Websites for Your <span class="lb-gold">Roster.</span>
+    <a slot="after" class="lb-btn lb-btn--primary" href="#work" data-hero-in>See the Work</a>
+  </PageHero>
+
+  <WorkStrip
+    id="work"
+    nameplate="THE WORK"
+    title="Open One. Click Around."
+    gold="Click Around."
+    lede="Built from scratch for the band on it. No templates. No page builders."
+  />
+
+  <!-- THE PROBLEM -->
+  <section class="lb-section lb-section--tight" aria-labelledby="problem-h">
+    <div class="lb-container">
+      <SectionHead nameplate="WHAT THE BUYER SEES" id="problem-h" class="lb-ag-problem">
+        Twenty Acts. Twenty Different Websites.
+        <Fragment slot="lede">
+          <p class="lb-lead" data-reveal>Some are sharp. Some are a Facebook page and an old ReverbNation link.</p>
+          <p class="lb-lead" data-reveal>The buyer comparing acts doesn't know which ones you'd fix if you could. They just see the roster.</p>
+        </Fragment>
+      </SectionHead>
+    </div>
+  </section>
+
+  <!-- WHAT EVERY ACT GETS -->
+  <section class="lb-section lb-section--tight" aria-labelledby="gets-h">
+    <div class="lb-container">
+      <SectionHead nameplate="ON EVERY BUILD" id="gets-h">What Every Act Gets</SectionHead>
+      <ul role="list" class="lb-grid-2">
+        {gets.map((g) => <MiniCard icon={g.icon} title={g.title} line={g.line} />)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS WITH A ROSTER -->
+  <section class="lb-section lb-section--tight" aria-labelledby="roster-h">
+    <div class="lb-container">
+      <SectionHead nameplate="THE PROCESS" id="roster-h">How It Works With a Roster</SectionHead>
+      <ol role="list" class="lb-grid-3 lb-ag-steps">
+        {steps.map((s, i) => <MiniCard icon={s.icon} kicker={`STEP 0${i + 1}`} title={s.title} line={s.line} />)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- WHO BUILDS IT -->
+  <section class="lb-section lb-section--tight" aria-labelledby="who-h">
+    <div class="lb-container">
+      <OwnerPanel>
+        <Nameplate>WHO YOU'RE DEALING WITH</Nameplate>
+        <h2 id="who-h">One Guy. He Picks Up.</h2>
+        <p>Jon Wolf is a touring keyboard player who has built websites since 2004. He's handed a rider to a house engineer at four o'clock, so he knows what the EPK is for.</p>
+        <a class="lb-btn lb-btn--ghost lb-ag-phone" href="tel:7328019611">732.801.9611</a>
+        <Fragment slot="rows">
+          <KnobRow>Building websites since 2004</KnobRow>
+          <KnobRow>Hand-built, no templates</KnobRow>
+          <KnobRow>Jon's direct phone number</KnobRow>
+        </Fragment>
+      </OwnerPanel>
+    </div>
+  </section>
+
+  <!-- AGENT RATE -->
+  <section class="lb-section lb-section--tight" aria-labelledby="rate-h">
+    <div class="lb-container">
+      {/* AGENT-RATE (Jon 2026-12-30). Written as Jon said it. No dollar figures on
+          this page: prices live on the pricing page only. Scope (build fee, yearly,
+          how long) is settled on the call. Change the wording here and nowhere else. */}
+      <Plate variant="raised" class="lb-ag-rate" data-reveal>
+        <span class="lb-eyebrow lb-mono lb-mono--sm"><Led />AGENT RATE</span>
+        <h2 id="rate-h">On a Roster? Say So.</h2>
+        <p>Have your acts tell Jon who books them. Anyone who comes in through their agent gets the Pro Acts service at the Bar Band price.</p>
+        <a class="lb-textlink" href="pricing.html">See what's in each <span aria-hidden="true">→</span></a>
+      </Plate>
+    </div>
+  </section>
+
+  <CtaPlate
+    title="Got an Act Whose Site Is Costing You Gigs?"
+    gold="Costing You Gigs?"
+    line="Send the name. Jon will look at the site before he calls you back."
+    button="Get in Touch"
+    href="contact.html?type=agency"
+  />
+</LiveBandLayout>
+
+<style>
+  .lb-section--tight { padding-block: calc(var(--lb-section-y) * 0.5); }
+  /* The problem block is copy only, so its head carries no bottom gap. */
+  :global(.lb-ag-problem) { margin-bottom: 0; }
+  .lb-ag-steps { margin: 0; padding: 0; list-style: none; }
+  .lb-ag-phone { justify-self: start; }
+  :global(.lb-ag-rate) { display: grid; gap: var(--lb-s-4); justify-items: start; padding: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); }
+  :global(.lb-ag-rate) h2 { font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem); }
+  :global(.lb-ag-rate) p { color: var(--lb-parchment); font-size: var(--lb-fs-lead); }
+</style>

@@ -1,0 +1,73 @@
+---
+/**
+ * WorkStrip: four band sites in a row, straight under a hero (Jon 2026-12-30).
+ * Agencies said they had trouble finding the band sites, and the band home
+ * showed none, so the work now sits where nobody has to go looking for it.
+ *
+ * The four cards are the names in featuredBandWork (src/lib/bandWork.ts), read
+ * from the same data as the portfolio. Links behave the same as there: client
+ * sites open in a new tab with noopener noreferrer, demo builds with noopener.
+ * A demo is never passed off as a client: its DEMO BUILD tag stays on.
+ *
+ * `gold` is the phrase at the end of `title` that takes the gold gradient.
+ */
+import SectionHead from "./SectionHead.astro";
+import PictureFrame from "./PictureFrame.astro";
+import Nameplate from "./Nameplate.astro";
+import Arrow from "./Arrow.astro";
+import { bandCards, featuredCards } from "../../lib/bandWork";
+import { relPrefix } from "../../lib/relPrefix";
+
+interface Props { nameplate: string; title: string; gold?: string; lede?: string; id?: string }
+const { nameplate, title, gold = "", lede, id } = Astro.props;
+
+const rel = relPrefix(Astro.url.pathname);
+const cards = featuredCards(rel);
+const total = bandCards(rel).length;
+const lead = gold && title.endsWith(gold) ? title.slice(0, -gold.length) : title;
+const goldPart = gold && title.endsWith(gold) ? gold : "";
+---
+<section class="lb-section lb-strip-sec" id={id} aria-labelledby="lb-workstrip-h">
+  <div class="lb-container">
+    <SectionHead nameplate={nameplate} id="lb-workstrip-h">
+      {lead}{goldPart && <span class="lb-gold">{goldPart}</span>}
+      {lede && <p class="lb-lead" slot="lede" data-reveal>{lede}</p>}
+    </SectionHead>
+
+    <ul role="list" class="lb-workstrip">
+      {cards.map((c) => (
+        <li class="lb-workstrip__card" data-reveal>
+          <a class="lb-work__shot" href={c.href} target="_blank" rel={c.rel} aria-label={`Visit ${c.name}`}>
+            <PictureFrame as="div" src={c.img} alt={c.alt} width={c.w} height={c.h} ratio="16x9" />
+            <Nameplate class="lb-work__tag">{c.cat}</Nameplate>
+          </a>
+          <h3 class="lb-workstrip__name"><a href={c.href} target="_blank" rel={c.rel}>{c.name}</a></h3>
+          <a class="lb-textlink" href={c.href} target="_blank" rel={c.rel}>VIEW SITE <Arrow /></a>
+        </li>
+      ))}
+    </ul>
+
+    <p class="lb-workstrip__all" data-reveal>
+      <a class="lb-textlink" href={`${rel}live-band-web-studios/portfolio.html`}>See All {total} <span aria-hidden="true">→</span></a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .lb-strip-sec { padding-block: calc(var(--lb-section-y) * 0.7); }
+  .lb-strip-sec :global(.lb-section-head) { margin-bottom: var(--lb-s-8); }
+  .lb-workstrip { display: grid; gap: var(--lb-s-8) var(--lb-s-5); grid-template-columns: minmax(0, 1fr); margin: 0; }
+  @media (min-width: 700px) { .lb-workstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .lb-workstrip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .lb-workstrip__card { display: grid; grid-template-rows: auto 1fr auto; gap: var(--lb-s-3); align-content: start; }
+  /* Smaller frames than the portfolio's, so the tag sits closer to the corner. */
+  .lb-workstrip__card :global(.lb-work__tag) { left: 14px; bottom: 14px; }
+  .lb-workstrip__card :global(.lb-pf__img) { inset: 0; }
+  .lb-workstrip__name { font-size: 1.0625rem; font-weight: 400; line-height: 1.3; letter-spacing: 0.06em; }
+  .lb-workstrip__name a { color: var(--lb-cream); text-decoration: none; transition: color var(--lb-t-hover) var(--lb-ease); }
+  .lb-workstrip__name a:hover, .lb-workstrip__name a:focus-visible { color: var(--lb-brass-bright); }
+  .lb-workstrip__all { max-width: none; margin-top: var(--lb-s-8); }
+  @media (hover: hover) and (pointer: fine) {
+    .lb-workstrip__card .lb-work__shot:hover :global(.lb-pf__img > *) { filter: brightness(1.08); }
+  }
+</style>

@@ -24,6 +24,7 @@ import PictureFrame from "../components/lbws/PictureFrame.astro";
 import MiniCard from "../components/lbws/MiniCard.astro";
 import SignalChain from "../components/lbws/SignalChain.astro";
 import SeoRack from "../components/lbws/SeoRack.astro";
+import WorkStrip from "../components/lbws/WorkStrip.astro";
 import CtaPlate from "../components/lbws/CtaPlate.astro";
 import Screws from "../components/lbws/Screws.astro";
 import { relPrefix } from "../lib/relPrefix";
@@ -77,7 +78,7 @@ const modals: Record<string, {
   "The Call": {
     id: "call",
     heading: "What Happens on the Call",
-    body: "No intake form, no ticket number, no account manager reading from a script.",
+    body: "No form to fill out first, no ticket number, no account manager reading from a script.",
     figures: [{ art: "step-call-ill.jpg", alt: "Line illustration of a telephone handset with sound waves resolving into a waveform", cap: "STEP ONE" }],
     steps: [
       "You call, or send one short message. Jon picks up, or calls back the same day.",
@@ -116,7 +117,7 @@ const modals: Record<string, {
     figures: [{ art: "step-ongoing-ill.jpg", alt: "Line illustration of a calendar and a rising graph joined by a looping arrow", cap: "STEP FOUR" }],
     steps: [
       "A monthly SEO and traffic report in plain language, not a dashboard export.",
-      "Fresh articles and show recaps every month, so the site keeps giving search engines something new.",
+      "Custom landing pages when you ask for them, two or three a month, so the site keeps giving search engines something new.",
       "Gig calendar, galleries and set lists updated whenever you send them over.",
       "Backups, updates, uptime and security handled quietly in the background.",
     ],
@@ -148,10 +149,10 @@ const build = [
 
 // How It Works — ported from live (4 steps).
 const steps = [
-  { art: "step-the-call.jpg", alt: "A telephone handset off the hook on a road case, lit by a work lamp", title: "The Call", body: "We talk. Jon listens. No intake forms, no auto-replies. You get Jon." },
+  { art: "step-the-call.jpg", alt: "A telephone handset off the hook on a road case, lit by a work lamp", title: "The Call", body: "We talk. Jon listens. No forms to fill out first, no auto-replies. You get Jon." },
   { art: "step-the-build.jpg", alt: "Wireframe sketches spread across a desk", title: "The Build", body: "Custom design starts after the call. No guessing. No mockups from a template library." },
   { art: "step-the-launch.jpg", alt: "An empty stage washed in light just before doors", title: "The Launch", body: "Staging review, your approval, then live. You get a walk-through. Not a PDF." },
-  { art: "step-the-ongoing.jpg", alt: "A tour calendar open on a desk beside a laptop", title: "The Ongoing", body: "Monthly SEO reports. Blog posts. Gig calendar updates. Jon doesn't disappear after launch." },
+  { art: "step-the-ongoing.jpg", alt: "A tour calendar open on a desk beside a laptop", title: "The Ongoing", body: "Monthly SEO reports. New landing pages when you ask. Gig calendar updates. Jon doesn't disappear after launch." },
 ];
 
 /* Gold Rack hero feats (2026-11-15). New copy, pending Jon's sign-off. */
@@ -163,7 +164,7 @@ const featsLeft = [
 const featsRight = [
   { title: "SEO BUILT IN", line: "Built to rank. Worked on after launch.", href: "#seo", icon: "search" as const },
   { title: "YOU CAN EDIT IT", line: "Update gig dates without calling Jon.", href: `${rel}live-band-web-studios/pricing.html`, icon: "pen" as const },
-  { title: "THE CALL", line: "You talk to Jon. No intake forms.", href: "#process", icon: "phone" as const },
+  { title: "THE CALL", line: "You talk to Jon. Forms come later.", href: "#process", icon: "phone" as const },
 ];
 
 /* Button and card labels drop the trailing arrow glyph: the Gold Rack draws
@@ -184,14 +185,23 @@ const bare = (s: string) => s.replace(/\s*→\s*$/, "");
     h1="Live Band Web Studios, custom websites for bands and musicians"
     sub="Hand-built. Custom. No templates. No page builders. Built by a musician who's been on every side of that stage."
     ctas={[
-      { label: "Let's talk.", href: `${rel}live-band-web-studios/contact.html` },
       { label: "See the work", href: `${rel}live-band-web-studios/portfolio.html` },
+      { label: "Let's talk.", href: `${rel}live-band-web-studios/contact.html` },
     ]}
     featsLeft={featsLeft}
     featsRight={featsRight}
   >
     <VideoBg slot="media" src="bg-drumstart-bright.mp4" scrim="hero" once />
   </HeroRack>
+
+  {/* The work, straight under the hero (Jon 2026-12-30): four real band sites
+      before any selling copy. */}
+  <WorkStrip
+    nameplate="THE WORK"
+    title="Open One. Click Around."
+    gold="Click Around."
+    lede="Every site here was built from scratch for the band on it."
+  />
 
   <!-- POSITIONING: copy left, photo right. Stacks photo-first on phones. -->
   <section class="lb-section" aria-labelledby="why-h">
