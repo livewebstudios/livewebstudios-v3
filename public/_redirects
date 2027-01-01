@@ -303,8 +303,3 @@ https://www.livewebstudios.com/*                                       https://l
 # a paste artifact where a timestamp ended up in the slug. It is indexed under
 # that URL, so it folds into the clean one rather than 404ing at cutover.
 /blog/3-23-pm-google-changed-the-rules-this-summer-heres-what-that-means-for-your-website /blog/google-changed-the-rules-this-summer 301
-
-
-# ===== DECAP CLIENT GUIDE =====
-# Draft filename was published before the page was finished → clean /decap/ URL
-/decap/decap-tour-guide.html                                           /decap/                      301

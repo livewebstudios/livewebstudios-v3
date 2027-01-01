@@ -1,0 +1,269 @@
+---
+/**
+ * /add-remove-photo: picture guide for American Ride, showing how to add or
+ * remove a photo on their website. Written for people who are not comfortable
+ * with computers, so: one short sentence and one picture per step, big type,
+ * "press" and never "click". noindex, and kept out of the sitemap in
+ * astro.config.mjs.
+ *
+ * Prints on Letter: page 1 is first time + log in, then Add and Remove get one
+ * sheet each, then Help. The pictures are deliberately not lazy loaded,
+ * because lazy pictures can print blank. EM DASH BAN applied.
+ */
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { relPrefix } from "../lib/relPrefix";
+
+const rel = relPrefix(Astro.url.pathname);
+
+interface Pic { file: string; h: number; alt: string }
+interface Step { html: string; pic?: Pic; address?: boolean }
+interface Section { id: string; title: string; tone: string; steps: Step[]; oops?: boolean }
+
+const SHORT = 780;
+const TALL = 1688;
+const photos: Pic = { file: "4-press-photos.png", h: TALL, alt: "The PHOTOS button, ringed in red" };
+const saved: Pic = { file: "7-saved.png", h: TALL, alt: "The green Saved! message, ringed in red" };
+
+const sections: Section[] = [
+  {
+    id: "first-time",
+    title: "First time only: make your password",
+    tone: "first",
+    steps: [
+      { html: "Look for an email that says you are invited. Not there? Look in your spam folder." },
+      { html: "It comes from <strong>no-reply@netlify.com</strong>. Press the link in the email." },
+      {
+        html: "Make up a password. Write it down. Press <strong>Sign up</strong>.",
+        pic: { file: "1-set-password.png", h: SHORT, alt: "The password box and the Sign up button, ringed in red" },
+      },
+    ],
+  },
+  {
+    id: "log-in",
+    title: "Log in",
+    tone: "login",
+    steps: [
+      { html: "Go to", address: true },
+      {
+        html: "Press <strong>Login with Netlify Identity</strong>.",
+        pic: { file: "2-login-button.png", h: TALL, alt: "The Login with Netlify Identity button, ringed in red" },
+      },
+      {
+        html: "Type your email and your password. Press <strong>Log in</strong>.",
+        pic: { file: "3-login-box.png", h: SHORT, alt: "The email box, the password box and the Log in button, ringed in red" },
+      },
+    ],
+  },
+  {
+    id: "add",
+    title: "Add a photo",
+    tone: "add",
+    steps: [
+      { html: "Press <strong>PHOTOS</strong>.", pic: photos },
+      {
+        html: "Press <strong>ADD PHOTOS</strong>. Pick your photo.",
+        pic: { file: "5-press-add-photos.png", h: TALL, alt: "The ADD PHOTOS button, ringed in red" },
+      },
+      {
+        html: "See your photo? It says NEW. Now press the green <strong>SAVE</strong> button.",
+        pic: { file: "6-photo-added-press-save.png", h: TALL, alt: "Number 1 is the new photo, marked NEW. Number 2 is the green SAVE button. Both are ringed in red" },
+      },
+      { html: "It says <strong>Saved!</strong> You did it. Wait 1 minute, then look at your website.", pic: saved },
+    ],
+  },
+  {
+    id: "remove",
+    title: "Remove a photo",
+    tone: "remove",
+    oops: true,
+    steps: [
+      { html: "Press <strong>PHOTOS</strong>.", pic: photos },
+      {
+        html: "Find the photo. Press <strong>REMOVE</strong> under it.",
+        pic: { file: "8-press-remove.png", h: TALL, alt: "The REMOVE button under a photo, ringed in red" },
+      },
+      {
+        html: "The photo goes dark. Now press the green <strong>SAVE</strong> button.",
+        pic: { file: "9-removed-press-save.png", h: TALL, alt: "Number 1 is the dark photo, marked REMOVED. Number 2 is the green SAVE button. Both are ringed in red" },
+      },
+      { html: "It says <strong>Saved!</strong> You did it.", pic: saved },
+    ],
+  },
+];
+---
+
+<Base
+  title="How to Add or Remove a Photo | Live Web Studios Client Guide"
+  description="Easy picture steps for adding or removing a photo on your website."
+  canonical="https://livewebstudios.com/add-remove-photo"
+  noindex={true}
+>
+  <Nav />
+
+  <main id="main" class="arp">
+    <header class="arp-head">
+      <h1>Add or Remove a Photo</h1>
+      <p>You can do this on your phone. Follow the pictures. Press what is inside the red box.</p>
+      <button type="button" class="arp-print" onclick="window.print()">PRINT THIS PAGE</button>
+      <nav class="arp-jump" aria-label="On this page">
+        <a href="#first-time">FIRST TIME</a>
+        <a href="#add">ADD A PHOTO</a>
+        <a href="#remove">REMOVE A PHOTO</a>
+        <a href="#help">HELP</a>
+      </nav>
+    </header>
+
+    {sections.map((s) => (
+      <section id={s.id} class={`arp-sec arp-sec--${s.tone}`} aria-labelledby={`${s.id}-h`}>
+        <h2 id={`${s.id}-h`}>{s.title}</h2>
+        <ol class="arp-steps">
+          {s.steps.map((step, i) => (
+            <li class:list={["arp-step", { "arp-step--pic": step.pic }]}>
+              <div class="arp-say">
+                <span class="arp-num" aria-hidden="true">{i + 1}</span>
+                <p>
+                  <Fragment set:html={step.html} />
+                  {step.address && <a class="arp-address" href="https://americanrideband.com/admin">americanrideband.com<wbr />/admin</a>}
+                </p>
+              </div>
+              {step.pic && (
+                <img
+                  src={`${rel}images/add-remove-photo/${step.pic.file}`}
+                  width="780"
+                  height={step.pic.h}
+                  alt={step.pic.alt}
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+        {s.oops && (
+          <p class="arp-oops"><strong>Oops! Wrong photo?</strong> Press <strong>PUT IT BACK</strong> before you press SAVE.</p>
+        )}
+      </section>
+    ))}
+
+    <section id="help" class="arp-sec arp-sec--help" aria-labelledby="help-h">
+      <h2 id="help-h">Help</h2>
+      <ul class="arp-help">
+        <li><strong>I forgot my password.</strong> Press "Forgot password?" on the log in box.</li>
+        <li><strong>I made a mess.</strong> Close the page and do not press SAVE. Nothing changes.</li>
+        <li><strong>I don't see my photo.</strong> Wait 1 minute. Then open the page again.</li>
+        <li><strong>I'm stuck.</strong> Call Jon at <a href="tel:+17328019611"><strong>732-801-9611</strong></a>.</li>
+      </ul>
+      <p class="arp-remember">No SAVE, no change. Always press the green SAVE button.</p>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .arp {
+    --arp-ink: #0f172a; --arp-tone: #1d4ed8;
+    padding: 7.5rem max(1.25rem, calc((100% - 840px) / 2)) 5rem; background: #13254a;
+    font-size: 1.3rem; line-height: 1.5; color: var(--arp-ink);
+  }
+
+  .arp-head { text-align: center; color: #fff; }
+  .arp-head h1 { font-size: clamp(2.3rem, 7vw, 3.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+  .arp-head p { font-size: 1.5rem; max-width: 30ch; margin: 0 auto 1.75rem; }
+  .arp-print {
+    font: inherit; font-weight: 800; color: var(--arp-ink); background: #fff;
+    border: 0; border-radius: 10px; padding: .9rem 1.75rem; cursor: pointer;
+  }
+  .arp-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; }
+  .arp-jump a {
+    font-size: 1.25rem; font-weight: 700; color: #fff; border: 2px solid rgba(255,255,255,.65);
+    border-radius: 10px; padding: .65rem 1.1rem;
+  }
+  .arp-print:hover, .arp-jump a:hover { background: #dbeafe; color: var(--arp-ink); }
+  .arp a:focus-visible, .arp-print:focus-visible { outline: 4px solid #facc15; outline-offset: 3px; }
+
+  .arp-sec { margin-top: 4rem; scroll-margin-top: 9rem; }
+  .arp-sec--add { --arp-tone: #15803d; }
+  .arp-sec--remove { --arp-tone: #b91c1c; }
+  .arp-sec h2 {
+    font-size: clamp(1.75rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.2; color: #fff;
+    background: var(--arp-tone); border-radius: 12px; padding: .9rem 1.4rem; margin-bottom: 1.25rem;
+  }
+
+  .arp-steps, .arp-help { list-style: none; display: grid; gap: 1.25rem; }
+  .arp-step, .arp-help li, .arp-oops, .arp-remember { background: #fff; border-radius: 12px; padding: 1.5rem; }
+  .arp-step--pic { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; align-items: start; }
+  .arp-say { display: flex; gap: 1.1rem; align-items: flex-start; }
+  .arp-say p { font-size: 1.6rem; line-height: 1.4; padding-top: .55rem; min-width: 0; }
+  .arp-num {
+    flex: none; width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center;
+    background: var(--arp-tone); color: #fff; font-size: 2rem; font-weight: 800; line-height: 1;
+  }
+  .arp-step img { width: 300px; max-width: 100%; height: auto; border: 2px solid #94a3b8; border-radius: 12px; }
+  .arp-address { display: block; font-weight: 800; color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
+
+  .arp-oops { margin-top: 1.25rem; font-size: 1.5rem; background: #fef3c7; border: 3px solid #f59e0b; }
+  .arp-help li { font-size: 1.4rem; }
+  .arp-help li > strong { display: block; }
+  .arp-help a { color: #1d4ed8; text-decoration: underline; white-space: nowrap; }
+  .arp-remember {
+    margin-top: 1.25rem; text-align: center; font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 800;
+    line-height: 1.3; border: 5px solid #15803d;
+  }
+
+  @media (max-width: 720px) {
+    .arp { padding-top: 6.5rem; }
+    .arp-step--pic { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .arp-step img { margin: 0 auto; }
+    .arp-step, .arp-help li, .arp-oops, .arp-remember { padding: 1.25rem; }
+  }
+
+  /* Four phone pictures 2.2in wide cannot share one Letter sheet in rows (two
+     rows are 9.6in before any words), so print sets two steps across with the
+     words beside a slightly smaller picture. */
+  @media print {
+    @page { size: letter portrait; margin: .5in; }
+    :global(html), :global(body) { background: #fff !important; color: #000 !important; overflow: visible !important; }
+    :global(body::before), :global(body::after) { display: none !important; }
+    :global(body > :not(main)) { display: none !important; }
+
+    .arp { padding: 0; background: none; font-size: 13pt; line-height: 1.3; color: #000; }
+    .arp-print, .arp-jump { display: none; }
+    .arp-head { color: #000; }
+    .arp-head h1 { font-size: 27pt; margin-bottom: .05in; }
+    .arp-head p { font-size: 13pt; max-width: none; margin: 0; }
+
+    .arp-sec { margin-top: .18in; }
+    .arp-sec--add, .arp-sec--remove, .arp-sec--help { break-before: page; margin-top: 0; }
+    .arp-sec h2 {
+      font-size: 20pt; color: #000; background: none; border-radius: 0; padding: 0 0 .04in;
+      border-bottom: 3pt solid var(--arp-tone); margin-bottom: .1in; break-after: avoid;
+    }
+
+    .arp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1in; }
+    .arp-step, .arp-help li, .arp-oops, .arp-remember { break-inside: avoid; border: 1pt solid #64748b; border-radius: 6pt; padding: .09in; }
+    .arp-step--pic { grid-template-columns: minmax(0, 1fr) 1.9in; gap: .1in; }
+    .arp-step img { width: 1.9in; border: 1pt solid #64748b; border-radius: 4pt; margin: 0; }
+    .arp-say { flex-direction: column; gap: .08in; }
+    .arp-say p { font-size: 14pt; line-height: 1.25; padding: 0; }
+    .arp-num { width: .42in; height: .42in; font-size: 17pt; color: #000; background: none; border: 2.5pt solid var(--arp-tone); }
+
+    /* Sheet one: first time and log in have to share it. */
+    .arp-sec--first .arp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .arp-sec--first .arp-step--pic { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .arp-sec--login .arp-step--pic { grid-template-columns: minmax(0, 1fr) 1.6in; }
+    .arp-sec--first .arp-step img { width: 1.65in; margin: 0 auto; }
+    .arp-sec--login .arp-step img { width: 1.6in; }
+    .arp-sec--first .arp-say :global(strong) { white-space: nowrap; }
+    /* The address has to be readable from across a table, so its step takes
+       a full row of its own. */
+    .arp-sec--login .arp-step:first-child { grid-column: 1 / -1; }
+    .arp-sec--login .arp-step:first-child .arp-say { flex-direction: row; align-items: center; }
+    .arp-sec--login .arp-step:first-child .arp-address { display: inline; margin-left: .08in; font-size: 24pt; }
+    .arp a { color: #000; }
+
+    .arp-oops { margin-top: .1in; font-size: 14pt; background: none; border: 2pt solid #000; }
+    .arp-help li { font-size: 15pt; }
+    .arp-remember { font-size: 22pt; border: 3pt solid #15803d; }
+  }
+</style>

@@ -31,7 +31,7 @@ export default defineConfig({
     filter: (page) =>
       !page.includes('/thank-you') &&
       !page.includes('/newsletter/thanks') &&
-      !/\/decap\/?$/.test(page) &&
+      !page.includes('/add-remove-photo') &&
       !page.includes('/admin') &&
       !page.includes('/forms/') &&
       !page.includes('/hlink') &&
